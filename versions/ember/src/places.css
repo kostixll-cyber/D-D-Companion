@@ -1,0 +1,545 @@
+.mapPanel {
+  background: #211e30;
+  border: 1px solid #49405f;
+  border-radius: 16px;
+  padding: 14px;
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.mapPanel summary {
+  color: #d8c2ff;
+  cursor: pointer;
+  font-weight: 700;
+}
+.mapPanel summary svg {
+  vertical-align: middle;
+}
+.mapPanel :is(.row, .travel, .placeParty:not(:empty)) {
+  margin-block: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.mapPanel {
+  container-type: inline-size;
+}
+.account .rooms .mapPanel {
+  margin-block: 18px;
+}
+.account .rooms .mapPanel form.locationFields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 16px;
+  margin: 0;
+}
+.account .rooms .locationFields > :is(strong, .row, .wholeField) {
+  grid-column: 1/-1;
+  margin: 0;
+}
+.account .rooms .locationFields label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+}
+.account .rooms .locationFields :is(input, textarea, select) {
+  min-width: 0;
+  width: 100%;
+  margin: 0;
+}
+.account .rooms .locationFields textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+@container (max-width:540px) {
+  .account .rooms .mapPanel form.locationFields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.account .rooms .createPair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  flex: 1 0 100%;
+  margin-bottom: 10px;
+}
+.account .rooms .atlasNav .createPair button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  margin: 0;
+  padding: 10px 6px;
+  font-size: 13px;
+  line-height: 1.35;
+  white-space: normal;
+  min-width: 0;
+}
+.createPair button:only-child {
+  grid-column: 1/-1;
+}
+.createPair svg {
+  flex-shrink: 0;
+  width: 16px;
+}
+.account .rooms details.gates[data-quick]:not([open]) ~ .row {
+  display: none;
+}
+.account .rooms .row.cancelActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.account .rooms .cancelActions button:not(.more) {
+  margin: 0;
+  justify-content: center;
+}
+.account .rooms .cancelActions button.backToPlans {
+  color: #f2eaff;
+  border-color: #9978c8;
+  background: #493461;
+}
+.account .rooms .placeGroups .place {
+  padding-bottom: 12px;
+}
+.account .rooms .scene .gateFailure {
+  display: block;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #ffca91;
+  margin: 9px 0 0;
+  overflow-wrap: anywhere;
+}
+.sceneState.failed {
+  color: #ffbeac;
+  background: #ef7f671c;
+}
+@media (max-width: 550px) {
+  .account .rooms .cancelActions button:not(.more) {
+    flex: 1 1 auto;
+    padding: 9px 7px;
+    font-size: 13px;
+  }
+}
+
+.mapPanel .travel {
+  align-items: end;
+}
+.travel label {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+.mapPanel select {
+  width: 100%;
+  min-width: 0;
+}
+.mapPanel p,
+.privateNote {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.mapTools,
+.placeHead {
+  flex-wrap: wrap;
+}
+.account .rooms .place .mapTools {
+  margin-bottom: 10px;
+  gap: 6px;
+}
+.account .rooms .mapTools button[aria-pressed="true"] {
+  color: #87ebc3;
+  background: #16383c;
+}
+.account .rooms .mapTools button:last-child {
+  color: #ffa5af;
+}
+.locationBody p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.placeName span,
+.sequenceRow strong,
+.placeParty > div {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.placeParty:not(:empty) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 12px;
+}
+.account .atlasNav .addRoot,
+.account .locationOrder > button {
+  margin: 0 0 10px;
+  background: #ffffff09;
+  color: #ddd1f6;
+  border: 1px solid #ffffff25;
+  border-radius: 10px;
+  padding: 9px 13px;
+  font-size: 14px;
+}
+.locationOrder .sequence {
+  margin-bottom: 12px;
+}
+.placeHead .placeName {
+  flex: 1 1 175px;
+}
+.placeHead .placeTools {
+  flex-wrap: wrap;
+}
+.placeParty > div {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  background: #171523;
+  border-radius: 32px;
+  padding: 5px 16px 5px 5px;
+  font-weight: 650;
+  font-size: 14px;
+}
+.placeParty .avatar {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.placeParty small {
+  display: block;
+  color: #b9aed7;
+  font-weight: 400;
+  margin-top: 3px;
+}
+.privateNote {
+  border-left: 2px solid #dbb573;
+  color: #efd09d;
+  padding: 5px 10px;
+  font-size: 14px;
+}
+.scene .quickGate {
+  font-size: 13px;
+  background: transparent;
+  color: #ceb7ff;
+  padding: 5px 8px;
+}
+.account .rooms .placeGroups > .place {
+  width: auto;
+  min-width: 0;
+  align-self: stretch;
+  justify-self: stretch;
+}
+.account .rooms .place .subplaces:not([hidden]) {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  margin-top: 12px;
+}
+.account .rooms .subplaces > .place {
+  width: auto;
+  min-width: 0;
+  margin: 0;
+  background: #19182988;
+  border-left: 3px solid #9776c8;
+}
+.account .rooms .subplaces .subplaces > .place {
+  padding-inline: 7px;
+}
+.placeParty [data-hero],
+.moveScene button {
+  cursor: grab;
+}
+.touchGrip {
+  display: flex;
+  align-items: center;
+  padding: 8px 0;
+  touch-action: none;
+  color: #b29bd4;
+}
+.placeParty img {
+  pointer-events: none;
+}
+.account .rooms .place.dropHere {
+  outline: 2px solid #83edc3;
+  outline-offset: -3px;
+  background: #1a3b39;
+}
+.dragGhost {
+  position: fixed;
+  inset: 0 auto auto 0;
+  z-index: 9999;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid #83edc3;
+  border-radius: 32px;
+  padding: 8px 15px;
+  background: #231d35;
+  color: white;
+}
+.dragGhost small,
+.dragGhost .avatar {
+  display: none;
+}
+.moveScene {
+  display: inline-block;
+  max-width: 100%;
+}
+.moveScene select {
+  max-width: 100%;
+}
+.account .campaignMap {
+  padding: 0;
+  width: min(940px, 94vw);
+  height: min(820px, 91dvh);
+  max-width: 94vw;
+  background: #181624;
+  color: #fff;
+  border: 1px solid #725a8c;
+  border-radius: 20px;
+  overflow: hidden;
+}
+.account .campaignMap[open] {
+  display: flex;
+  flex-direction: column;
+}
+.campaignMap::backdrop {
+  background: #080712ca;
+}
+.account .campaignMap header {
+  display: block;
+  position: static;
+  padding: 14px;
+  background: #28213a;
+}
+.campaignMap header .row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.account .campaignMap h2 {
+  flex: 1;
+  margin: 0;
+  font-size: 19px;
+}
+.account .campaignMap header button {
+  border-radius: 11px;
+  padding: 9px 12px;
+}
+.account .campaignMap button[aria-pressed="true"] {
+  background: #6840a6;
+}
+.account .campaignMap header p {
+  font-size: 13px;
+  margin: 6px 0;
+  color: #d4c7e9;
+}
+.graphCanvas {
+  overflow: auto;
+  flex: 1;
+  padding: 16px;
+  overscroll-behavior: contain;
+}
+.graphCanvas ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  width: max-content;
+}
+.graphCanvas ul ul {
+  padding-left: clamp(22px, 4vw, 48px);
+}
+.graphCanvas li {
+  position: relative;
+  padding: 8px 0 0 22px;
+}
+.graphCanvas li:before,
+.graphCanvas li:after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  border-left: 2px solid #725695;
+}
+.graphCanvas li:after {
+  width: 17px;
+  bottom: auto;
+  height: 32px;
+  border-bottom: 2px solid #725695;
+  border-radius: 0 0 0 9px;
+}
+.graphCanvas li:last-child:before {
+  display: none;
+}
+.graphCanvas > ul:not(:empty) + p {
+  display: none;
+}
+.account .graphCanvas .graphNode {
+  border-radius: 13px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  background: #2c2540;
+  border: 1px solid #65547e;
+  padding: 12px;
+  width: min(335px, 68vw);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.graphCanvas .graphNode svg {
+  flex-shrink: 0;
+  color: #c39bff;
+}
+.account .graphCanvas .areaNode {
+  background: #372c28;
+  border-color: #96754b;
+}
+.graphCanvas .areaNode svg {
+  color: #efc38a;
+}
+.account .graphCanvas .active {
+  border-color: #81e7c7;
+}
+.graphNode small {
+  display: block;
+  color: #c6bbdc;
+  margin-top: 4px;
+}
+.graphCanvas .edgeName {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #ceacee;
+  max-width: min(335px, 68vw);
+  overflow-wrap: anywhere;
+  padding: 4px 0;
+}
+.graphCanvas .success {
+  color: #83edc3;
+}
+.graphCanvas .failure {
+  color: #ff9797;
+}
+.sequenceRow.dropHere {
+  background: #402b5e;
+  border-color: #bc92ff;
+}
+.handle,
+.moveScene button {
+  touch-action: none;
+}
+.placeParty [data-hero],
+.moveScene button,
+.handle {
+  user-select: none;
+  -webkit-user-select: none;
+}
+.scenarioFiles {
+  flex: 2;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.scenarioFiles input[hidden] {
+  display: none;
+}
+.scenarioFiles [role="alert"] {
+  color: #ffb4a9;
+}
+.scenarioFiles [role="status"] {
+  color: #86eace;
+}
+.scenarioTools {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 14px 0 0;
+  border-top: 1px solid #ffffff20;
+}
+.account .rooms .scenarioTools .createPair {
+  margin: 0;
+}
+.account .rooms .scenarioTools button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  padding: 9px 5px;
+  font-size: 13px;
+  min-height: 44px;
+  white-space: normal;
+}
+.account .rooms .scenarioTools > .addRoot {
+  flex: 1;
+}
+.scenarioTools button svg {
+  width: 16px;
+  flex-shrink: 0;
+}
+.sceneHead {
+  position: relative;
+  align-items: center;
+}
+.sceneHead .sceneTitle {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.account .rooms .sceneHead .sceneToggle {
+  margin: 0;
+  background: transparent;
+  border: 0;
+  padding: 5px;
+  color: #cebcf7;
+  flex-shrink: 0;
+}
+.sceneHead {
+  cursor: pointer;
+}
+.sceneHead:has(.sceneToggle:focus-visible) {
+  outline: 2px solid #cdb5ff;
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+.scene.folded > :not(.sceneHead, .planBody, .gateFailure),
+.scene.folded > .planBody > :not(.row) {
+  display: none !important;
+}
+.scene.folded {
+  padding: 10px 12px;
+}
+.account .rooms .scene.folded .planBody .row {
+  margin-top: 8px;
+  gap: 5px;
+}
+.account .rooms .scene.folded .planBody .row button {
+  padding: 7px 10px;
+  flex: 0 1 auto;
+  min-height: 36px;
+}
+@media (max-width: 600px) {
+  .account .rooms .scenarioTools button {
+    flex-direction: column;
+    gap: 3px;
+    font-size: 12px;
+    padding: 8px 2px;
+  }
+  .sceneHead {
+    gap: 4px;
+  }
+  .account .rooms .scene.folded .planBody .row button {
+    padding: 7px 5px;
+    font-size: 12px;
+    min-height: 40px;
+  }
+  .scene.folded {
+    padding: 9px;
+  }
+}

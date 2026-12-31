@@ -1,0 +1,73 @@
+.trainingBlock,
+.trainingBook {
+  margin: 16px 0;
+  padding: 14px;
+  border: 1px solid #b89def42;
+  background: #211e33;
+  border-radius: 14px;
+  min-width: 0;
+}
+.trainingBook.legacy {
+  border-color: #d5b16685;
+}
+.trainingBook > summary {
+  cursor: pointer;
+  color: #dbc5ff;
+  font-weight: 750;
+}
+.trainingBook.legacy > summary {
+  color: #ffdc91;
+}
+.trainingBook > summary span {
+  display: block;
+  color: #a6e9d8;
+  font-size: 13px;
+  margin: 5px 0 0 16px;
+}
+.trainingBook .trainingBlock {
+  border: 0;
+  padding: 0;
+}
+.trainingGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: 7px 12px;
+}
+.trainingGrid > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 14px;
+  border-radius: 9px;
+  padding: 8px 10px;
+  background: #100f1a61;
+}
+.trainingGrid small {
+  display: block;
+  font-size: 12px;
+  color: #c3bad4;
+}
+.trainingGrid > .trained {
+  background: #40335e;
+  color: #ffe1a1;
+}
+.trainingGrid > .trained small {
+  color: #e2d7f9;
+}
+.trainingGrid label,
+.trainingGrid select {
+  min-width: 0;
+  width: 100%;
+}
+.trainingBlock h3:first-child {
+  margin-top: 0;
+}
+.checkMath {
+  display: block;
+  color: #d8c6ff;
+  line-height: 1.55;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  margin: 5px 0;
+}

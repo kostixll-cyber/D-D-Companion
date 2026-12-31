@@ -1,0 +1,63 @@
+.account .rooms button.bonusHint,
+.account button.bonusHint {
+  padding: 0;
+  display: inline-grid;
+  place-items: center;
+  vertical-align: middle;
+  border: 1px solid #aa91d7;
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  min-height: 32px;
+  min-width: 32px;
+  flex-shrink: 0;
+  font: 600 16px system-ui;
+  color: #e0d1ff;
+  background: #302744;
+  cursor: help;
+  touch-action: manipulation;
+}
+.account button.bonusHint[aria-expanded="true"] {
+  background: #7750bc;
+  color: white;
+}
+.bonusTip {
+  position: fixed;
+  z-index: 2000;
+  width: min(330px, calc(100vw - 20px));
+  max-height: 80dvh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  padding: 14px 16px;
+  background: #28213a;
+  color: #faf6ff;
+  font: 14px/1.5 system-ui;
+  border: 1px solid #a088d2;
+  border-radius: 14px;
+  box-shadow: 0 10px 32px #0009;
+}
+.bonusTip strong,
+.bonusTip small {
+  display: block;
+}
+.bonusTip strong {
+  color: #ffd892;
+  margin-bottom: 5px;
+}
+.bonusTip b {
+  color: #ffc19d;
+}
+.bonusTip small {
+  margin-top: 8px;
+  color: #d9cafa;
+  font-size: 13px;
+}
+.bonusLabel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0;
+}
+.bonusLabel label {
+  margin: 0;
+}

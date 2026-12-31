@@ -1,0 +1,204 @@
+.throwStage {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  z-index: 1010;
+  animation: tossFade 3s both;
+}
+.throwCard {
+  width: min(380px, 94vw);
+  text-align: center;
+  border: 1px solid #ae98e571;
+  color: #f6eeff;
+  background: radial-gradient(ellipse at 50% 30%, #44345d, #17131ff7 78%);
+  box-shadow:
+    0 12px 56px #060211ba,
+    inset 0 0 0 4px #18121d4d;
+  border-radius: 20px;
+  overflow: hidden;
+  padding: 15px 6px;
+  font-size: 14px;
+  position: relative;
+}
+.throwCard strong,
+.throwCard div {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 0 9px;
+}
+.throwCard div {
+  animation: land 1.45s both;
+  font-weight: 800;
+  color: #ffdf9a;
+}
+.throwCard canvas {
+  display: block;
+  width: 100%;
+  margin: auto;
+}
+.throwStage.damage .throwCard {
+  background: radial-gradient(ellipse, #572238, #190e1c);
+}
+.throwStage.heal .throwCard {
+  background: radial-gradient(ellipse, #15504c, #0e121c);
+}
+.throwStage.attack .throwCard:after,
+.strikeFx.attack:after {
+  content: "";
+  position: absolute;
+  width: 135%;
+  height: 4px;
+  left: -18%;
+  top: 50%;
+  background: linear-gradient(90deg, transparent, #fff, transparent);
+  transform: rotate(-25deg);
+  box-shadow: 0 0 15px #fd885d;
+  animation: cut 0.56s both;
+}
+.throwStage.magic .throwCard:before,
+.strikeFx.magic:before,
+.strikeFx.heal:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 110px;
+  height: 110px;
+  border: 3px double var(--spark, #b897ff);
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    from 30deg,
+    #ffffff67 0 2deg,
+    transparent 3deg 30deg
+  );
+  box-shadow:
+    inset 0 0 33px var(--spark, #b897ff),
+    0 0 26px var(--spark, #b897ff);
+  animation: rune 0.95s both;
+}
+.strikeFx {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  z-index: 2;
+}
+.strikeFx.fire,
+.strikeFx.hands {
+  --spark: #ff8044;
+}
+.strikeFx.frost,
+.strikeFx.shock {
+  --spark: #49dfff;
+}
+.strikeFx.heal,
+.strikeFx.cure {
+  --spark: #61ffd2;
+}
+.combat .unit.ally {
+  --side: #6addbe;
+  --wash: #17443a38;
+}
+.combat .unit.foe {
+  --side: #ff988b;
+  --wash: #70273b36;
+}
+.combat .unit:is(.ally, .foe) {
+  background-image: linear-gradient(100deg, var(--wash), transparent);
+  border-left: 3px solid var(--side);
+}
+.combat .unit:is(.ally, .foe) strong {
+  color: var(--side);
+}
+.combat .unit:is(.ally, .foe) progress {
+  accent-color: var(--side);
+}
+.combat .unit:is(.ally, .foe).turn {
+  outline: 2px solid #ccb3ff;
+  outline-offset: 1px;
+}
+.gearRules,
+.spellDetail {
+  border-left: 2px solid #ad8bfa;
+  padding: 8px 12px;
+  background: #a98cfc10;
+  margin: 10px 0;
+  border-radius: 4px 12px 12px 4px;
+  font-size: 14px;
+}
+.spellDetail summary {
+  cursor: pointer;
+  color: #dbc4ff;
+  font-weight: 700;
+}
+@keyframes cut {
+  0% {
+    translate: -90% 50%;
+  }
+  52% {
+    opacity: 1;
+  }
+  100% {
+    translate: 80% -50%;
+    opacity: 0;
+  }
+}
+@keyframes rune {
+  0% {
+    transform: scale(0.12);
+    opacity: 0;
+  }
+  32% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.7) rotate(100deg);
+    opacity: 0;
+  }
+}
+@keyframes land {
+  0%,
+  72% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes tossFade {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  6%,
+  84% {
+    opacity: 1;
+  }
+  100% {
+    visibility: hidden;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .throwCard div {
+    animation: none;
+  }
+  .throwCard:after,
+  .throwCard:before,
+  .strikeFx {
+    display: none;
+  }
+  .throwStage {
+    animation: hideThrow 2.5s steps(1, end) forwards;
+  }
+}
+@keyframes hideThrow {
+  100% {
+    visibility: hidden;
+  }
+}

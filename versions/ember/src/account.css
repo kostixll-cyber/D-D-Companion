@@ -1,0 +1,527 @@
+a {
+  color: inherit;
+  text-decoration: none;
+}
+.hero {
+  position: relative;
+}
+.fx {
+  position: absolute;
+  inset: 2px 0;
+  pointer-events: none;
+  border-radius: 12px;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, currentColor 28%, transparent),
+    transparent
+  );
+  animation: glow 1.45s both;
+}
+.fx b {
+  position: absolute;
+  right: 17%;
+  top: 20%;
+  font-size: 24px;
+  text-shadow: 0 2px 4px #160c20;
+  animation: float 1.4s both;
+}
+.hit {
+  color: #ff737f;
+}
+.heal {
+  color: #60f2bf;
+}
+.hero:has(.hit) .avatar {
+  animation: impact 0.38s;
+}
+.hero:has(.heal) .avatar {
+  animation: pulse 1.2s;
+}
+progress::-webkit-progress-value {
+  transition: width 0.5s ease;
+}
+@keyframes impact {
+  25% {
+    transform: translateX(-6px) rotate(-6deg);
+  }
+  60% {
+    transform: translateX(4px);
+  }
+}
+@keyframes glow {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  60% {
+    opacity: 0.95;
+  }
+}
+@keyframes pulse {
+  40% {
+    box-shadow: 0 0 24px #65ffd6;
+    transform: scale(1.09);
+  }
+}
+@keyframes float {
+  from {
+    transform: translateY(12px);
+  }
+  to {
+    transform: translateY(-28px);
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.account {
+  padding-bottom: 32px;
+}
+.account .wrap {
+  max-width: 980px;
+}
+.account header .wrap {
+  gap: 20px;
+}
+.username {
+  margin-left: auto;
+  max-width: 35%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #d0b6ff;
+}
+.account h1 {
+  font-size: clamp(28px, 4vw, 40px);
+  max-width: 100%;
+  letter-spacing: -0.7px;
+  overflow-wrap: anywhere;
+}
+.account h3 {
+  margin: 18px 0 12px;
+}
+.account h2 {
+  height: auto;
+  margin: 20px 0;
+}
+.account p,
+.account details {
+  font-size: 14px;
+  color: #c3bdd5;
+  line-height: 1.55;
+  margin: 9px 0;
+}
+.account button,
+.account a {
+  min-height: 42px;
+}
+.account a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #e5d7ff;
+}
+.account .primary,
+.account .secondary,
+.account .row button:not(.more),
+.account [aria-pressed],
+.card {
+  padding: 12px 18px;
+  border-radius: 10px;
+  border: 1px solid #ffffff24;
+  background: #332f46;
+}
+.account .primary {
+  background: linear-gradient(#9461e7, #713bbf);
+  border-color: #b391f8;
+  font-weight: 800;
+}
+.account .primary:hover {
+  transform: translateY(-1px);
+}
+.account .secondary {
+  background: transparent;
+  color: #d7c2ff;
+}
+.account .avatar {
+  display: block;
+}
+.account .raceBadge {
+  display: inline-block;
+  width: 24px;
+  aspect-ratio: 1;
+  vertical-align: middle;
+  border-radius: 7px;
+  margin-right: 6px;
+  box-shadow: 0 0 0 1px #b992ea66;
+}
+.account .pick .avatar {
+  width: 56px;
+}
+.account section {
+  padding: 28px;
+  animation: appear 0.24s;
+}
+.account input,
+.account select {
+  min-width: 0;
+  margin: 6px 0 14px;
+  padding: 11px;
+}
+.account label {
+  display: block;
+  min-width: 0;
+  font-size: 14px;
+  color: #e0d9ef;
+}
+.gate {
+  position: relative;
+  min-height: 100svh;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  padding: 32px 0;
+}
+.gateart {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(90deg, #100e1afa 2%, #100e1ac9 34%, #100e1a16 77%),
+    linear-gradient(0deg, #100f18, transparent 42%),
+    url(/atlas.webp) 78% top/max(100%, 257vh) auto no-repeat;
+}
+.gate .wrap {
+  max-width: 1100px;
+  width: 86%;
+}
+.gate section {
+  max-width: 445px;
+  margin: 32px 0 18px;
+  padding: 32px;
+  backdrop-filter: blur(18px);
+  background: #201c30e3;
+  border-color: #c3a9ff38;
+  box-shadow: 0 25px 70px #08041355;
+}
+.gate h1 {
+  font-size: 32px;
+  margin: 10px 0 24px;
+}
+.gate button {
+  width: 100%;
+  margin-top: 10px;
+}
+.sessionPending {
+  display: grid;
+  min-height: 100svh;
+  place-content: center;
+  justify-items: center;
+  gap: 18px;
+  color: #c3bdd5;
+  padding: 18px;
+}
+.sessionPending [role="alert"] {
+  max-width: 390px;
+  text-align: center;
+}
+.sessionPending [role="alert"] button {
+  margin: 12px auto 0;
+}
+.passwordField {
+  position: relative;
+  margin: 6px 0 14px;
+}
+.gate .passwordField input {
+  margin: 0;
+  padding-right: 48px;
+  min-height: 46px;
+}
+.passwordField input::-ms-reveal {
+  display: none;
+}
+.gate .passwordField button {
+  position: absolute;
+  inset: 1px 1px 1px auto;
+  width: 44px;
+  margin: 0;
+  padding: 0;
+  justify-content: center;
+  color: #c9b9de;
+  border-radius: 8px;
+}
+.gate .passwordField button:hover,
+.gate .passwordField button:focus-visible {
+  color: #f4cd8a;
+  background: #ffffff0b;
+}
+.gate details {
+  margin: 20px 0 0;
+  text-align: center;
+}
+.gate summary {
+  cursor: pointer;
+}
+.gate a {
+  margin-left: 4px;
+}
+.account [role="alert"],
+.notice {
+  border-radius: 8px;
+  background: #56304c;
+  color: #ffe0e4;
+  padding: 12px;
+  margin: 10px 0;
+}
+.pair,
+.pick,
+.collection,
+.numbers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+.tools {
+  padding-top: 22px;
+}
+.tools a {
+  margin-left: auto;
+}
+.account fieldset {
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  border: none;
+}
+.wizard,
+.account fieldset > section {
+  margin: 24px auto;
+  max-width: 800px;
+}
+.pick {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.pick button {
+  flex-direction: column;
+  font-size: 14px;
+}
+.account [aria-pressed="true"] {
+  border-color: #bc92ff;
+  background: #49336b;
+  box-shadow: inset 0 0 0 1px #b48aff;
+}
+.foot {
+  border-top: 1px solid var(--line);
+  margin-top: 22px;
+  padding-top: 22px;
+}
+.foot .primary {
+  margin-left: auto;
+}
+.attribute {
+  position: relative;
+}
+.primaryStat > span {
+  color: #ffd78d;
+  font-weight: 600;
+}
+.account .attribute .statHelp {
+  display: inline-grid;
+  place-items: center;
+  vertical-align: middle;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  color: inherit;
+  background: #ffffff0b;
+}
+.attribute [role="tooltip"] {
+  position: absolute;
+  left: 0;
+  bottom: 95%;
+  z-index: 5;
+  width: min(100%, 310px);
+  border: 1px solid #9777c9;
+  border-radius: 12px;
+  background: #302744;
+  box-shadow: 0 6px 20px #0006;
+  color: white;
+  font-size: 14px;
+  line-height: 1.45;
+  font-weight: 400;
+  padding: 12px;
+}
+.attributes {
+  margin: 20px 0;
+  animation: appear 0.35s;
+}
+.attributes .attribute {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1fr 1.3fr 1fr;
+  gap: 16px;
+  border-top: 1px solid var(--line);
+}
+.attributes select {
+  margin: 7px 0;
+}
+.summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #dec7ff;
+}
+.summary {
+  margin: 20px 0;
+}
+.summary svg + svg {
+  margin-left: 16px;
+}
+.numbers {
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+}
+.numbers div {
+  text-align: center;
+  background: #171421;
+  border-radius: 8px;
+  font-size: 12px;
+  padding: 10px;
+  color: #beb4d8;
+}
+.numbers b {
+  display: block;
+  color: white;
+  font-size: 22px;
+}
+.empty {
+  text-align: center;
+}
+.empty h2 {
+  justify-content: center;
+}
+.empty svg {
+  width: 40px;
+  height: 40px;
+  color: #edce9a;
+}
+.user {
+  border-bottom: 1px solid var(--line);
+  padding: 16px 0;
+  overflow-wrap: anywhere;
+}
+.user .row {
+  margin-top: 10px;
+}
+.card {
+  text-align: left;
+  justify-content: start;
+  overflow-wrap: anywhere;
+}
+.card p {
+  margin: 3px 0;
+}
+.account .banner:before {
+  background-size: max(100%, 650px) auto;
+}
+@media (max-width: 680px) {
+  .gate {
+    align-items: flex-start;
+  }
+  .gateart {
+    background:
+      linear-gradient(0deg, #100f18 49%, transparent 94%),
+      url(/atlas.webp) 78% top/auto 90% no-repeat;
+  }
+  .gate .wrap {
+    width: 92%;
+  }
+  .gate section {
+    margin-top: 106px;
+    padding: 22px;
+  }
+  .gate .logo {
+    text-shadow: 0 2px 6px black;
+  }
+  .account section {
+    padding: 16px;
+  }
+  .account header .wrap {
+    gap: 6px;
+  }
+  .account .username {
+    max-width: 21%;
+    font-size: 12px;
+  }
+  .account .logo {
+    font-size: 18px;
+    gap: 5px;
+  }
+  .account .logo img {
+    width: 30px;
+  }
+  .account .pick,
+  .account .collection {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .account .collection {
+    grid-template-columns: 1fr;
+  }
+  .numbers {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .account .row {
+    gap: 7px;
+    font-size: 13px;
+  }
+  .account .row button:not(.more),
+  .account [aria-pressed] {
+    padding: 10px;
+  }
+  .attributes .attribute {
+    gap: 6px;
+    font-size: 12px;
+    grid-template-columns: 1.15fr 1fr 0.9fr;
+  }
+  .attributes select {
+    padding: 10px 3px;
+    font-size: 14px;
+  }
+  .account .banner {
+    padding: 20px 14px;
+  }
+  .account .banner h1 {
+    max-width: 60%;
+  }
+  .account .tools a {
+    margin-left: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .fx {
+    background: none;
+  }
+  .fx b {
+    top: -12px;
+  }
+}

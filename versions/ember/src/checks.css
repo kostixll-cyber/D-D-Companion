@@ -1,0 +1,480 @@
+.monsterPowers {
+  padding: 10px 12px;
+  border: 1px solid #665188;
+  border-radius: 12px;
+  background: #1a1627;
+  margin-block: 8px 12px;
+}
+.account .rooms .monsterPowers .primary {
+  margin-top: 8px;
+  white-space: normal;
+}
+.monsterPowers input {
+  max-width: 100%;
+}
+.monsterPowers .row {
+  flex-wrap: wrap;
+}
+.itemMatches {
+  display: grid;
+  max-height: min(230px, 32dvh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid #735b9a;
+  border-radius: 10px;
+  background: #1a1725;
+  margin-bottom: 8px;
+  padding: 4px;
+}
+.account .itemMatches button[role="option"] {
+  text-align: left;
+  justify-content: flex-start;
+  background: none;
+  padding: 9px;
+  border: none;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.account .itemMatches button[role="option"]:hover,
+.account .itemMatches button[aria-selected="true"] {
+  background: #473361;
+}
+.rewardRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  margin: 6px 0;
+  padding: 5px 6px 5px 12px;
+  background: #14121d;
+}
+.rewardRow > span,
+.rewardEditor {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.rewardRow strong {
+  color: #ffd78d;
+  white-space: nowrap;
+}
+.account .rooms .rewardRow > button {
+  padding: 7px;
+  background: transparent;
+  border: 0;
+  color: #d4beff;
+}
+.account .rooms .rewardRow > button:last-child {
+  color: #ff979f;
+}
+.rewardEditor .row label {
+  min-width: 85px;
+  flex: 1;
+}
+.art {
+  padding: 10px 0;
+}
+.rooms .checks.spectator {
+  display: block;
+  width: 100%;
+  max-width: none;
+  margin-inline: auto;
+}
+.spectator .pile:empty {
+  display: none;
+}
+.turnHeading,
+.myVitals,
+.combatActions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.turnHeading,
+.myVitals {
+  justify-content: space-between;
+  color: #c5bdd7;
+  font-size: 14px;
+}
+.turnHeading span:first-child {
+  color: #ebc484;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+.account .rooms .playerTurn h2 {
+  font-size: 26px;
+  margin: 12px 0 16px;
+}
+.myVitals {
+  position: relative;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 20px;
+}
+.myVitals b {
+  color: #64deba;
+}
+.myVitals progress {
+  width: 100%;
+  height: 7px;
+  accent-color: #64deba;
+}
+.combatActions {
+  padding: 4px;
+  background: #17141f;
+  border-radius: 12px;
+  gap: 4px;
+}
+.account .rooms .combatActions button {
+  flex: 1;
+  padding: 10px 4px;
+  border-radius: 9px;
+  color: #c9c0d8;
+}
+.account .rooms .combatActions button[aria-pressed="true"] {
+  background: #563780;
+  color: white;
+}
+.account .rooms .playerTurn form > button {
+  width: 100%;
+  margin-top: 8px;
+  background: #804cce;
+  color: white;
+  padding: 13px;
+  border-radius: 10px;
+}
+.playerTurn summary {
+  font-size: 14px;
+}
+.battleEditor {
+  scroll-margin: 20px;
+}
+.lootToast {
+  pointer-events: none;
+}
+.lootToast button {
+  pointer-events: auto;
+}
+
+.art summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.itemIcon img {
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  object-fit: contain;
+}
+.rolls,
+.tier {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+  gap: 8px;
+}
+.tier {
+  grid-template-columns: 70px minmax(0, 1fr) 68px 28px;
+  align-items: center;
+}
+.tier select,
+.tier input {
+  padding: 10px 6px;
+}
+.checks textarea {
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  resize: vertical;
+  display: block;
+  background: #151420;
+  border: 1px solid #443e57;
+  border-radius: 10px;
+  padding: 12px;
+  margin: 6px 0 16px;
+}
+.account .rooms .challenge h2 {
+  margin-top: 12px;
+}
+.participant {
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+}
+.participant form {
+  margin-top: 14px;
+}
+.result {
+  color: #d8baff;
+  margin-top: 8px;
+  animation: appear 0.32s;
+}
+.result b {
+  font-size: 22px;
+}
+.activeChallenge {
+  padding: 14px;
+  width: 100%;
+  background: #442b65;
+  border-radius: 12px;
+  margin-bottom: 16px;
+  animation: appear 0.3s;
+}
+.account .rooms .subtabs button:nth-child(5) {
+  margin-left: 0;
+}
+.account .rooms .subtabs button:nth-child(6) {
+  margin-left: auto;
+}
+@media (max-width: 600px) {
+  .tier {
+    grid-template-columns: 54px minmax(0, 1fr) 54px 24px;
+    gap: 4px;
+  }
+  .tier label {
+    font-size: 12px;
+  }
+  .tier select,
+  .tier input {
+    padding: 9px 3px;
+  }
+}
+.gates,
+.combat details,
+.statblock details {
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+  margin: 10px 0;
+}
+.gates summary,
+.combat summary,
+.statblock summary {
+  cursor: pointer;
+  color: #d3b6ff;
+}
+.checks section,
+.checks .pile {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.checks select {
+  min-width: 0;
+  max-width: 100%;
+}
+.lootToast {
+  position: fixed;
+  z-index: 100;
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  right: 16px;
+  max-width: min(360px, 92vw);
+  max-height: 60vh;
+  overflow: auto;
+  background: #292139;
+  color: white;
+  border: 1px solid #9777c9;
+  border-radius: 20px;
+  box-shadow: 0 10px 36px #0009;
+  padding: 18px;
+  animation: appear 0.35s;
+}
+.lootToast strong {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #edce90;
+}
+.story {
+  white-space: pre-wrap;
+  border-left: 3px solid #ba94ff;
+  padding-left: 12px;
+}
+.unit {
+  display: grid;
+  grid-template-columns: 30px 1fr auto;
+  align-items: center;
+  position: relative;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  margin: 6px 0;
+}
+.unit.turn {
+  background: #412d5d;
+  border-color: #b097ec;
+}
+.unit small,
+.unit progress {
+  display: block;
+  width: 100%;
+  margin-top: 5px;
+}
+.unit details {
+  grid-column: 1/-1;
+  margin: 0;
+  padding: 4px 0;
+}
+.abilities {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.abilities span {
+  padding: 8px;
+  border-radius: 8px;
+  background: #ffffff0b;
+}
+.statblock {
+  padding: 10px 0;
+}
+.combat form {
+  margin: 12px 0;
+}
+.combat .row {
+  margin-top: 12px;
+}
+.checks .pile:empty {
+  display: none;
+}
+@media (max-width: 800px) {
+  .checks:has(.combat) > .pile:has(.combat) {
+    order: -1;
+  }
+}
+.checks > .pile:has(.combat) {
+  order: -1;
+}
+.checks > .eventHistory {
+  grid-column: 1/-1;
+}
+.combat .unit strong {
+  font-size: 14px;
+  letter-spacing: normal;
+}
+.combat .unit strong:has(.avatar) {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+}
+.combat .unit .avatar,
+.combat.playerTurn h2 .avatar {
+  width: 36px;
+  height: 36px;
+}
+.combat .unit progress {
+  accent-color: #58d4a9;
+}
+.combat .unit small {
+  font-size: 12px;
+}
+.combat .unit.turn {
+  box-shadow: inset 3px 0 #cbb0ff;
+}
+.areas {
+  margin: 0 0 16px;
+  flex-wrap: wrap;
+}
+.account .rooms .areas button[aria-pressed="true"] {
+  background: #473069;
+  border-color: #c8a9ff;
+}
+.cast {
+  padding: 14px;
+  border: 1px solid #665687;
+  border-radius: 12px;
+  background: #a685ff0e;
+}
+.gates summary {
+  cursor: pointer;
+}
+.combat .unit {
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  overflow-wrap: anywhere;
+}
+.combat .unit details {
+  min-width: 0;
+}
+.combat .unit:has(.endTurn) details {
+  grid-row: 2;
+}
+.combat .unit:has(.endTurn) summary {
+  width: calc(100% - 148px);
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+.account .rooms .combat .unit .endTurn {
+  grid-area: 2/1/3/-1;
+  align-self: start;
+  justify-self: end;
+  z-index: 1;
+  min-height: 42px;
+  padding: 8px 10px;
+  color: #ffe0a6;
+  background: #271c3c;
+  border: 1px solid #efcc8d5c;
+  border-radius: 10px;
+  font-size: 13px;
+}
+.account .rooms .combat .unit .endTurn,
+.account .rooms button.finishTurn {
+  background: #a62d40;
+  color: white;
+  border: 1px solid #ff8394;
+}
+.account .rooms button.finishTurn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-weight: 600;
+}
+.account .rooms .combat .unit .endTurn:hover,
+.account .rooms button.finishTurn:hover {
+  background: #c6364b;
+}
+.combat .endTurn svg {
+  width: 16px;
+}
+.combat .combatResult {
+  background: #191624;
+  padding: 10px 12px;
+  border-radius: 10px;
+  color: #f1dbad;
+  overflow-wrap: anywhere;
+}
+.account .rooms .combat .rollPreview,
+.account .rooms .combat .undoStep {
+  display: flex;
+  color: #d4beff;
+  gap: 8px;
+  min-height: 42px;
+  margin: 6px 0;
+}
+.account .rooms .playerTurn form > button.physical {
+  background: transparent;
+  color: #d8baff;
+  border: 1px solid #b69bec66;
+}
+.account .rooms .playerTurn .primary {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+.participant small {
+  display: block;
+  color: #b9afcc;
+  margin-top: 8px;
+}
+@media (max-width: 390px) {
+  .account .rooms .combat .unit .endTurn {
+    padding: 6px;
+    font-size: 12px;
+  }
+  .combat .unit:has(.endTurn) summary {
+    width: calc(100% - 125px);
+  }
+}

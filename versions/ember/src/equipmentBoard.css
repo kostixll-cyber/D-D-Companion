@@ -1,0 +1,494 @@
+.heroTabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 4px;
+  background: #13101f;
+  border-radius: 14px;
+  gap: 4px;
+  margin: 0 auto 18px;
+  max-width: 790px;
+}
+.account .rooms .heroTabs button {
+  min-width: 0;
+  min-height: 44px;
+  padding: 6px 2px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  gap: 6px;
+  font-size: clamp(12px, 3.55vw, 15px);
+  color: #cbbfe1;
+}
+.account .rooms .heroTabs button[aria-pressed="true"] {
+  background: linear-gradient(180deg, #563881, #402963);
+  border-color: #a477d6;
+  color: #fff6ff;
+}
+.heroTabs svg,
+.bagSource svg {
+  width: 17px;
+  height: 17px;
+}
+.account .rooms .bagSource {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin: 0 auto 12px;
+  color: #c9bddc;
+  font-size: 14px;
+  max-width: 790px;
+  line-height: 1.45;
+}
+.bagSource label {
+  min-width: 0;
+  flex: 1;
+}
+.bagSource select {
+  max-width: 100%;
+}
+.bagSource a {
+  display: flex;
+  align-items: center;
+  color: #ffda90;
+  gap: 4px;
+}
+.account .rooms .equipmentBoard {
+  container-type: inline-size;
+  background: linear-gradient(155deg, #252037, #14111e 70%);
+  border: 1px solid #6d5874;
+  border-radius: 17px;
+  max-width: 790px;
+  margin: 0 auto 16px;
+  padding: clamp(7px, 2vw, 16px);
+  box-shadow: inset 0 0 0 3px #160f1d66;
+  text-align: left;
+}
+.equipmentBoard .gearTitle {
+  margin: 0;
+  padding: 4px 5px 10px;
+  flex-wrap: wrap;
+}
+.equipmentBoard .gearHint {
+  margin: 10px 4px 4px;
+  font-size: 13px;
+  color: #d3c7e4;
+  line-height: 1.4;
+}
+.account .rooms [data-gear-drag]:not(.loot),
+.account .rooms [data-gear-drag] .itemIcon {
+  cursor: grab;
+  touch-action: none;
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.account .rooms .equipmentBoard .dropHere,
+.account .rooms .gearBackpack.dropHere {
+  outline: 2px solid #83edc3;
+  outline-offset: -2px;
+  border-radius: 12px;
+  box-shadow: inset 0 0 30px #57d8b333;
+  opacity: 1;
+}
+body > .dragGhost[data-gear-drag] {
+  width: 52px;
+  height: 52px;
+  padding: 5px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  box-shadow: 0 5px 16px #08061399;
+}
+.dragGhost[data-gear-drag] > :not(.itemIcon) {
+  display: none;
+}
+.dragGhost[data-gear-drag] .itemIcon :is(canvas, img) {
+  width: 38px;
+  height: 38px;
+}
+.equipmentBoard .gearTitle span {
+  font-size: clamp(12px, 4cqw, 15px);
+  color: #f3cd8d;
+  gap: 5px;
+}
+.gearTitle svg,
+.bagHeading svg {
+  width: 17px;
+  height: 17px;
+}
+.dollStage {
+  display: grid;
+  grid-template-columns: 24% minmax(0, 1fr) 24%;
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 50% 43%, #65478e, #332446 44%, transparent 73%),
+    linear-gradient(#1b1429, #100d18);
+  border-block: 1px solid #c5a47547;
+  padding: 9px 0;
+  gap: 6px 0;
+  align-items: center;
+}
+.dollAura {
+  position: absolute;
+  pointer-events: none;
+  width: min(55%, 315px);
+  aspect-ratio: 1;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 1px solid #e8c79966;
+  box-shadow:
+    0 0 0 6px #ad83c018,
+    inset 0 0 32px #130d2366;
+  background: repeating-conic-gradient(
+    #f7c97b99 0deg 1deg,
+    transparent 1deg 10deg
+  );
+  mask-image: radial-gradient(circle, transparent 63%, #000 64%);
+  z-index: -1;
+}
+.dollStage::before,
+.dollStage::after {
+  content: "";
+  position: absolute;
+  width: min(37%, 214px);
+  aspect-ratio: 1;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) rotate(45deg);
+  border: 1px solid #e9cd983b;
+  z-index: -1;
+}
+.dollStage::after {
+  transform: translate(-50%, -50%) rotate(15deg);
+}
+.equipmentBoard .wornHero {
+  grid-area: 1/2/3/3;
+  justify-self: center;
+  max-width: 330px;
+  position: relative;
+  background: radial-gradient(closest-side, #af83ed59, transparent);
+}
+.wornHero canvas {
+  width: 100%;
+  border-radius: 6px;
+}
+.wornHero small {
+  font-size: 11px;
+  display: block;
+  text-align: center;
+  color: #c5b4db;
+}
+.wornHero[data-hidden="true"] canvas {
+  opacity: 0.48;
+}
+.wornHero[data-poison="true"] canvas {
+  filter: drop-shadow(0 0 4px #9bec36a8);
+}
+.wornHero[data-poison="true"] small {
+  color: #b5ed83;
+}
+.wornHero[data-dead="true"] canvas {
+  filter: grayscale(1);
+  opacity: 0.77;
+}
+.wornHero[data-dead="true"] small {
+  color: #ffb6b2;
+}
+.account .rooms .wornHero .hideHead {
+  min-width: 0;
+  width: 100%;
+  margin: 2px auto;
+  color: #e0d1ee;
+  font-size: 12px;
+  padding: 4px;
+  min-height: 40px;
+  background: #21172caa;
+  border: 1px solid #795f8b;
+  border-radius: 12px;
+  white-space: normal;
+}
+.gearPos0 {
+  grid-area: 1/1;
+}
+.gearPos1 {
+  grid-area: 2/1;
+}
+.gearPos2 {
+  grid-area: 1/3;
+}
+.gearPos3 {
+  grid-area: 2/3;
+}
+.account .rooms .equipmentBoard .gearSlot {
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  color: #f2eafb;
+  padding: 4px 1px;
+  gap: 4px;
+  border-radius: 8px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.account .rooms .equipmentBoard .gearSlot:disabled {
+  opacity: 1;
+  color: #afa3c5;
+}
+.equipmentBoard .gearSlot small {
+  color: #dfc5fc;
+  font-size: clamp(10px, 2.9cqw, 13px);
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.equipmentBoard .gearSlot b {
+  font-size: clamp(11px, 3.1cqw, 14px);
+  margin: 0;
+  max-width: 100%;
+}
+.equipmentBoard .gearSlot .itemIcon,
+.account .rooms .lootGrid button {
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse at 50% 80%, #463555, #211d30 76%);
+  border: 1px solid #967449;
+  border-radius: 9px;
+  box-shadow:
+    inset 0 0 0 2px #151022,
+    0 3px 6px #06041188;
+  padding: 4px;
+}
+.equipmentBoard .gearSlot .itemIcon {
+  width: min(100%, clamp(43px, 15cqw, 76px));
+  height: auto;
+  aspect-ratio: 1;
+}
+.equipmentBoard .gearSlot:disabled .itemIcon {
+  border: 1px dashed #716085;
+  background: #17141f;
+}
+.equipmentBoard .gearPos3 .itemIcon {
+  border-color: #807199;
+}
+.equipmentBoard .itemIcon img,
+.equipmentBoard .itemIcon canvas {
+  width: 100%;
+  height: auto;
+  max-height: 100%;
+  object-fit: contain;
+}
+.equipmentBoard .gearSlot .slotEffect {
+  font-size: 12px;
+  color: #d5c4e7;
+  font-weight: 500;
+}
+.lootGrid:focus-visible,
+.inventory section[tabindex="-1"]:focus-visible {
+  outline: 1px solid #d5ab73;
+  outline-offset: 3px;
+}
+.equipmentBoard .gearPos3 b {
+  color: #ebc383;
+}
+.bagHeading {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #edce9b;
+  margin: 14px 0 9px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.bagHeading span {
+  color: #bdb2d0;
+  font-weight: 500;
+}
+.lootGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(45px, 1fr));
+  gap: 5px;
+}
+.account .rooms .lootGrid button {
+  min-width: 0;
+  aspect-ratio: 1;
+  min-height: 0;
+  padding: 3px;
+  border-color: #625379;
+  position: relative;
+}
+.account .rooms .lootGrid button[aria-pressed="true"],
+.account .rooms .equipmentBoard .gearSlot[aria-pressed="true"] .itemIcon {
+  border-color: #ffda91;
+  box-shadow:
+    inset 0 0 0 1px #ffc167,
+    0 0 10px #faac4347;
+  background: radial-gradient(#684760, #36202c);
+}
+.lootGrid .itemIcon {
+  width: 89%;
+  height: auto;
+  aspect-ratio: 1;
+  background: none;
+  box-shadow: none;
+}
+.lootGrid button b {
+  position: absolute;
+  bottom: 1px;
+  right: 2px;
+  color: white;
+  font-size: 11px;
+  text-shadow: 0 1px 3px #000;
+  background: #120d21bf;
+  border-radius: 4px;
+  padding: 1px 2px;
+}
+.lootGrid .lootWorn {
+  position: absolute;
+  top: 1px;
+  left: 1px;
+  width: 14px;
+  height: 14px;
+  background: #22493c;
+  border-radius: 50%;
+  color: #96ffce;
+  stroke-width: 3;
+}
+.lootInfo {
+  margin-top: 12px;
+  border-top: 1px solid #695779;
+  padding: 12px 4px 4px;
+  line-height: 1.45;
+}
+.lootInfo > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+}
+.itemInfo h3 .itemIcon.inspectItem,
+.equipmentBoard .lootInfo .itemIcon.inspectItem {
+  width: clamp(72px, 23vw, 110px);
+  height: auto;
+  aspect-ratio: 1;
+  flex: none;
+  background: radial-gradient(ellipse at 42% 25%, #433959, #191323);
+}
+.lootInfo b {
+  color: #ffe0a2;
+}
+.lootInfo small {
+  display: block;
+  color: #cebee1;
+  font-size: 12px;
+}
+.account .rooms .lootInfo p {
+  color: #d9d2e8;
+  font-size: 14px;
+  margin: 8px 0 4px;
+}
+.lootInfo .primary {
+  width: 100%;
+  margin-top: 10px;
+}
+[data-rarity="common"] {
+  --grade: #d3d5df;
+}
+[data-rarity="uncommon"] {
+  --grade: #76dba6;
+}
+[data-rarity="rare"] {
+  --grade: #75bfff;
+}
+[data-rarity="veryRare"] {
+  --grade: #d495ff;
+}
+[data-rarity="legendary"] {
+  --grade: #ffa64d;
+}
+[data-rarity="artifact"] {
+  --grade: #ff868e;
+}
+.rarityName {
+  color: var(--grade);
+  font-weight: 700;
+}
+.account .rooms .lootGrid button[data-rarity],
+[data-rarity] .itemIcon:not(.lootGrid *) {
+  border: 1px solid var(--grade);
+}
+.account .rooms .lootGrid button[data-rarity][aria-pressed="true"],
+.account
+  .rooms
+  .equipmentBoard
+  .gearSlot[data-rarity][aria-pressed="true"]
+  .itemIcon {
+  outline: 2px solid #ffda91;
+  outline-offset: 1px;
+  border-color: var(--grade);
+}
+.gearCompare {
+  display: grid;
+  gap: 5px;
+  margin: 10px 0;
+  padding: 10px;
+  font-size: 13px;
+  color: #d5c9e6;
+  background: #100e1a;
+  border-radius: 10px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.gearCompare strong {
+  color: #f8e9d8;
+}
+.gearCompare > div {
+  display: flex;
+  gap: 4px 8px;
+  flex-wrap: wrap;
+  font-variant-numeric: tabular-nums;
+}
+.gearCompare [data-sign] {
+  margin-left: auto;
+  white-space: nowrap;
+  font-weight: 700;
+}
+.gearCompare [data-sign="1"] {
+  color: #7ee8b7;
+}
+.gearCompare [data-sign="-1"] {
+  color: #ff97a8;
+}
+.lootInfo > div > span:last-child,
+.itemInfo,
+.inventory .loot {
+  overflow-wrap: anywhere;
+}
+@container (max-width:465px) {
+  .equipmentBoard .gearSlot .slotEffect {
+    display: none;
+  }
+  .equipmentBoard .gearSlot b {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+}
+@container (min-width:466px) {
+  .lootGrid {
+    grid-template-columns: repeat(auto-fill, minmax(58px, 1fr));
+    gap: 7px;
+  }
+}

@@ -1,0 +1,326 @@
+.dartGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 10px;
+}
+.dartGrid label,
+.dartGrid select {
+  min-width: 0;
+  width: 100%;
+}
+.levelBox {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0;
+  padding: 14px;
+  border: 1px solid #55466d;
+  background: #211e33;
+  border-radius: 14px;
+}
+.levelBox progress {
+  width: 100%;
+  height: 8px;
+  accent-color: #b995ff;
+}
+.levelBox p {
+  margin: 0;
+}
+.levelBox small {
+  color: #cfbfed;
+}
+.circles {
+  flex-wrap: wrap;
+}
+.cast .pack-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.lootToast.rewardHeal {
+  --glow: #43daa1;
+}
+.lootToast.rewardHit {
+  --glow: #ff637d;
+}
+.lootToast:is(.rewardHeal, .rewardHit) {
+  border-color: var(--glow);
+  animation: rewardPulse 0.65s ease-out 2;
+}
+.lootToast:is(.rewardHeal, .rewardHit) strong {
+  color: var(--glow);
+}
+@keyframes rewardPulse {
+  from {
+    box-shadow: 0 0 42px var(--glow);
+    transform: translateY(-8px);
+  }
+  to {
+    box-shadow: 0 0 0 transparent;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lootToast:is(.rewardHeal, .rewardHit) {
+    animation: none;
+  }
+}
+.circles {
+  display: flex;
+  gap: 10px;
+  margin: 12px 0;
+}
+.circles button {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  min-width: 88px;
+  color: #c5abff;
+}
+.circles button:first-child:has(.lucide-sparkles) {
+  color: #65dfcb;
+}
+.circles small {
+  font-weight: bold;
+  font-size: 15px;
+}
+.circles button[aria-pressed="true"] {
+  border-color: currentColor;
+  background: #443765;
+}
+.circles button:disabled {
+  color: #aaa;
+  filter: grayscale(1);
+}
+.rooms {
+  margin: 0 auto 44px;
+  overflow-wrap: anywhere;
+}
+.rooms .room-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 18px;
+}
+.rooms .pile {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+.account .rooms section {
+  margin: 0;
+  width: 100%;
+  max-width: none;
+  padding: 22px;
+  min-width: 0;
+}
+.account .rooms h2 {
+  margin: 0 0 16px;
+}
+.rooms .card {
+  width: 100%;
+  margin-top: 12px;
+}
+.rooms .card > svg:last-child {
+  margin-left: auto;
+}
+.rooms .card:hover,
+.rooms .hero:hover {
+  background: #ffffff0b;
+}
+.rooms .banner {
+  padding: 32px;
+}
+.rooms .banner h1 {
+  max-width: 85%;
+}
+.rooms .row button {
+  font-size: 14px;
+}
+.rooms .row.access {
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.account .rooms .access button {
+  flex: 1;
+  font-size: 13px;
+  padding: 10px 6px;
+  gap: 5px;
+}
+.rooms .access button svg {
+  width: 16px;
+}
+.rooms .primary {
+  margin: 12px 0;
+}
+.rooms .on {
+  color: #71dfad;
+}
+.rooms .danger {
+  color: #ff979d;
+}
+.rooms .subtabs,
+.rooms .requests {
+  margin-bottom: 18px !important;
+}
+.rooms .application button:first-of-type {
+  margin-left: auto;
+}
+.rooms code {
+  display: block;
+  color: #d4beff;
+  padding: 12px;
+  font: 14px monospace;
+  border-radius: 8px;
+  background: #171421;
+  user-select: all;
+  margin-bottom: 12px;
+}
+.rooms .qr {
+  text-align: center;
+  margin-top: 16px;
+}
+.rooms .qr svg {
+  width: min(224px, 100%);
+  height: auto;
+  border-radius: 8px;
+}
+.rooms .details > .more {
+  float: right;
+}
+.rooms .details .avatar {
+  margin-bottom: 16px;
+}
+.rooms .details .numbers {
+  grid-template-columns: repeat(3, 1fr);
+}
+.rooms .details form {
+  margin-top: 18px;
+}
+.rooms .hero {
+  gap: 10px;
+}
+.rooms .hero .avatar {
+  width: 44px;
+}
+.rooms .hero .ac {
+  margin: 0;
+}
+.rooms .hero .name {
+  min-width: 0;
+  font-size: 14px;
+}
+.rooms .hero .health {
+  min-width: 70px;
+}
+.rooms .entry {
+  justify-content: space-between;
+}
+.account .rooms .join {
+  max-width: 610px;
+  margin: auto;
+}
+.rooms .application {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+.rooms .application .avatar {
+  width: 42px;
+}
+.rooms .application > div {
+  max-width: 45%;
+}
+.rooms h2,
+.rooms b,
+.rooms .row div,
+.rooms .card > div {
+  min-width: 0;
+  white-space: normal;
+}
+.rooms [role="alert"] {
+  position: sticky;
+  top: 10px;
+  z-index: 3;
+}
+@media (max-width: 900px) {
+  .rooms .room-grid {
+    grid-template-columns: 1fr;
+  }
+  .rooms .room-grid:has(.details) .pile:has(.details) {
+    grid-row: 1;
+  }
+  .rooms .banner {
+    padding: 20px;
+  }
+  .rooms .banner h1 {
+    max-width: 80%;
+  }
+  .account .rooms section {
+    padding: 16px;
+  }
+  .rooms .application > div {
+    max-width: 75%;
+  }
+}
+@media (max-width: 600px) {
+  .account .rooms .subtabs button {
+    font-size: 12px;
+    padding: 8px !important;
+  }
+  .account .rooms .row {
+    gap: 6px;
+  }
+  .rooms .hero .avatar {
+    width: 36px;
+  }
+  .rooms .hero .health {
+    min-width: 56px;
+  }
+  .rooms .application button:first-of-type {
+    margin-left: 0;
+  }
+  .rooms .row.access button {
+    padding: 8px 4px !important;
+  }
+  .rooms .hero .ac {
+    display: none;
+  }
+  .account .rooms .banner {
+    margin-top: 12px;
+  }
+}
+.rooms .partyFace {
+  display: inline-flex;
+  flex: none;
+  border-radius: 50%;
+}
+.rooms .partyFace.wounded {
+  box-shadow: 0 0 0 2px #e76561;
+}
+.rooms .partyFace.poisoned {
+  filter: sepia(0.4) hue-rotate(70deg);
+  box-shadow: 0 0 0 2px #b1db61;
+}
+.rooms .partyFace.fallen {
+  filter: grayscale(1);
+  opacity: 0.65;
+}
+.rooms .mailDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ffcf77;
+}
+.rooms .row.subtabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.rooms .subtabs button {
+  min-height: 42px;
+  flex: 1 0 auto;
+  padding: 10px;
+  font-size: 14px;
+}
+.rooms .subtabs button[aria-pressed="true"] {
+  background: #443364;
+  border-color: #bb93fa;
+}

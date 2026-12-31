@@ -1,0 +1,144 @@
+.deskGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+  gap: 16px;
+  align-items: start;
+}
+.deskGrid > div:only-child {
+  grid-column: 1/-1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+}
+.deskGrid > div,
+.deskGrid section,
+.deskGrid form,
+.deskChoices {
+  display: grid;
+  min-width: 0;
+  gap: 12px;
+  align-content: start;
+}
+.rooms .deskGrid section,
+.rooms .deskGrid form {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  grid-template-columns: minmax(0, 1fr);
+}
+.rooms .deskGrid :is(h2, h3, p, label, button) {
+  margin: 0;
+}
+.deskGrid h2 svg,
+.deskPrize b {
+  color: #f5cf94;
+}
+.deskGrid label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.deskGrid :is(select, input, textarea) {
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  font-size: 16px;
+}
+.deskGrid small {
+  display: block;
+  color: #cebfdf;
+}
+.deskFeed {
+  display: grid;
+  gap: 8px;
+  max-height: 300px;
+  overflow: auto;
+}
+.deskFeed article,
+.deskPrize {
+  background: #161326;
+  border: 1px solid #453657;
+  border-radius: 12px;
+  padding: 12px;
+}
+.deskFeed article p {
+  white-space: pre-wrap;
+  padding-top: 5px;
+}
+.deskFeed article b {
+  color: #ffdc91;
+  font-size: 20px;
+}
+.deskGrid details {
+  border-top: 1px solid #4b3b58;
+  padding-top: 12px;
+}
+.deskGrid summary {
+  cursor: pointer;
+  color: #ecd9fc;
+  padding: 6px 0;
+}
+.deskGrid details p {
+  padding: 8px 0;
+  line-height: 1.55;
+}
+.deskGrid .deskChoices button {
+  justify-content: space-between;
+  opacity: 1;
+  background-image: linear-gradient(90deg, #4c316d, #623995);
+  background-repeat: no-repeat;
+  text-align: left;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.deskChoices b {
+  color: #ffdc91;
+}
+.deskMarks,
+.deskPrize {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.deskMarks {
+  flex-wrap: wrap;
+}
+.rooms .deskMarks button {
+  padding: 9px;
+  font-size: 13px;
+  min-height: 42px;
+}
+.rooms .deskGrid button[aria-pressed="true"] {
+  border-color: #ffdc91;
+  color: #ffdc91;
+  background-color: #402a63;
+}
+.rooms .deskGrid textarea {
+  color: inherit;
+  background: #171424;
+  font: inherit;
+  border: 1px solid #55466d;
+  padding: 12px;
+  border-radius: 12px;
+  resize: vertical;
+}
+.deskJump {
+  display: none;
+}
+@media (max-width: 780px) {
+  .deskGrid .deskJump {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    grid-column: 1/-1;
+  }
+  .rooms .deskJump button {
+    padding: 9px 10px;
+    font-size: 13px;
+    flex: auto;
+    min-height: 40px;
+  }
+}
+.deskGrid section,
+.rooms .subtabs {
+  scroll-margin-top: 12px;
+}

@@ -1,0 +1,49 @@
+.heroSettings {
+  margin: 18px 0;
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+}
+.portraitActions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.account .portraitActions .avatar {
+  width: clamp(74px, 20vw, 110px);
+  height: auto;
+  object-fit: cover;
+}
+.account .portraitActions input[hidden] {
+  display: none;
+}
+.portraitActions > div {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.account .portraitActions button:not(.primary) {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid #ffffff24;
+  background: #332f46;
+  white-space: normal;
+  text-align: left;
+}
+.account .portraitActions button:not(.primary):hover {
+  background: #443b60;
+}
+.account .rooms button.deleteHero {
+  color: #ffa3a8;
+  background: #ff5b6b0d;
+  border: 1px solid #ff7e8959;
+  border-radius: 10px;
+  padding: 10px 14px;
+}
+.account .rooms button.deleteHero:hover {
+  background: #ff5b6b24;
+}
+.account img.avatar {
+  object-fit: cover;
+  background: #241f32;
+}
