@@ -87,6 +87,170 @@ async function capture(page: Page, name: string) {
   });
 }
 
+test("Вкладка экипировки показывает надетые вещи комнаты и сохраняет снятие щита", async ({
+  page: master,
+  browser,
+}) => {
+  const player = await browser.newPage();
+  try {
+    await register(master);
+    const { id: roomId } = await post<Room>(master, "rooms", {
+      action: "create",
+      name: "Крепость",
+      private: false,
+    });
+    // Compare the same idle pose before and after the shield is equipped.
+    await player.emulateMedia({ reducedMotion: "reduce" });
+    const { hero } = await join(player, roomId, "Эрик");
+    await player.goto("/#gear");
+    await player.locator(".card").click();
+    const board = player.locator(".equipmentBoard");
+    const model = board.locator(".gearFigure canvas");
+    await expect(model).toHaveAccessibleName(/Щит/);
+    const picture = () =>
+      model.evaluate((el) => (el as HTMLCanvasElement).toDataURL());
+    const before = await picture();
+    await board.locator('[data-loot="shield"]').click();
+    await button(player, "Снять").click();
+    await expect(model).not.toHaveAccessibleName(/Щит/);
+    await expect(board.locator(".gearTitle")).toContainText(
+      "КД " + (hero.ac - 2),
+    );
+    expect(await picture()).not.toBe(before);
+    await player.reload();
+    await expect(board.locator(".gearTitle")).toContainText(
+      "КД " + (hero.ac - 2),
+    );
+    await board.locator('[data-loot="shield"]').click();
+    await button(player, "Экипировать").click();
+    await expect(model).toHaveAccessibleName(/Щит/);
+    await expect.poll(picture).toBe(before);
+    await openInventory(player, roomId);
+    await expect(
+      player.locator(".loadout .gearFigure canvas"),
+    ).toHaveAccessibleName(/Щит/);
+  } finally {
+    await player.close();
+  }
+});
+
+test("Кузница мастера сохраняет изменённый клинок и примерку после перезагрузки", async ({
+  page,
+}) => {
+  await register(page);
+  await page.goto("/#rooms");
+  await button(page, "Новый набор").click();
+  await expect(
+    page.getByText(/Создайте комнату, чтобы открыть Кузницу/),
+  ).toBeVisible();
+  await expect(field(page, "forgeModel")).toHaveCount(0);
+  await post(page, "rooms", {
+    action: "create",
+    name: "Башня алхимика",
+    private: false,
+  });
+  await page.reload();
+  await button(page, "Новый набор").click();
+  await field(page, "packName").fill("Клинки рассвета");
+  await field(page, "itemName").fill("Зимняя звезда");
+  await field(page, "damage").fill("2к6");
+  await field(page, "forgeCategory").selectOption("bow");
+  await expect(field(page, "forgeModel")).toHaveValue("shortbow");
+  await expect(field(page, "forgeEdge")).toHaveCount(0);
+  await field(page, "forgeCategory").selectOption("blade");
+  await field(page, "forgeModel").selectOption("katana");
+  await expect(field(page, "forgeShape")).not.toBeChecked();
+  await field(page, "forgeShape").check();
+  await field(page, "rarity").selectOption("legendary");
+  await button(page, "Эльфийский").click();
+  await page.locator(".forgeDetails summary").click();
+  await field(page, "forgeCondition").selectOption("0");
+  const parts = page.locator(".forgeParts button");
+  await expect(parts).toHaveCount(4);
+  await expect(field(page, "forgeRunes")).toHaveAttribute("max", "4");
+  await field(page, "rarity").selectOption("common");
+  await expect(parts).toHaveCount(2);
+  await expect(field(page, "forgeRunes")).toHaveCount(0);
+  await expect(
+    field(page, "forgeMaterial").locator('[value="gold"]'),
+  ).toHaveCount(0);
+  await expect(field(page, "forgeCondition")).toHaveValue("0");
+  await button(page, "Сравнить износ").click();
+  await expect(page.locator(".wearSamples button")).toHaveCount(5);
+  await button(page, "Сравнить износ").click();
+  const comparison = page.locator(".gradeCompare");
+  await comparison.locator("summary").click();
+  await expect(comparison.locator("canvas")).toHaveCount(6);
+  await comparison
+    .getByRole("button", { name: "Артефакт", exact: true })
+    .click();
+  const pictures = () =>
+    page
+      .locator(".forgeStage canvas")
+      .evaluateAll((els) =>
+        els.map((el) => (el as HTMLCanvasElement).toDataURL()),
+      );
+  await expect(field(page, "rarity")).toHaveValue("artifact");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.locator(".forgeStage").scrollIntoViewIfNeeded();
+  const firstFrame = await pictures();
+  await expect
+    .poll(async () =>
+      (await pictures()).every((src, i) => src !== firstFrame[i]),
+    )
+    .toBe(true);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  // Wait for the media query event, then sample over two animation ticks.
+  await page.evaluate(
+    () =>
+      new Promise<void>((done) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => done())),
+      ),
+  );
+  const paused = await pictures();
+  await page.waitForTimeout(300);
+  expect(await pictures()).toEqual(paused);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await expect(field(page, "forgeCondition")).toHaveValue("0");
+  await comparison
+    .getByRole("button", { name: "Легендарный", exact: true })
+    .click();
+  await comparison.locator("summary").click();
+  await expect(comparison.locator("canvas")).toHaveCount(0);
+  await expect(field(page, "forgeEdge")).toHaveValue("wave");
+  await parts.last().click();
+  await field(page, "forgeRunes").press("End");
+  await expect(field(page, "forgeRunes")).toHaveValue("4");
+  const wave = await pictures();
+  await field(page, "forgeEdge").selectOption("serrated");
+  const old = await pictures();
+  expect(old).toHaveLength(2);
+  expect(old[0]).not.toEqual(wave[0]);
+  expect(old[1]).not.toEqual(wave[1]);
+  await field(page, "forgeMaterial").selectOption("obsidian");
+  const fresh = await pictures();
+  expect(fresh[0]).not.toEqual(old[0]);
+  expect(fresh[1]).not.toEqual(old[1]);
+  await expect(field(page, "damage")).toHaveValue("2к6");
+  await capture(page, "forge");
+  await button(page, "Сохранить набор").click();
+  await expect(page.getByText(/Набор сохранён/)).toBeVisible();
+  await page.reload();
+  await button(page, /Клинки рассвета/).click();
+  await expect(field(page, "forgeModel")).toHaveValue("katana");
+  await expect(field(page, "forgeShape")).toBeChecked();
+  await expect(field(page, "forgeEdge")).toHaveValue("serrated");
+  await expect(field(page, "forgeRunes")).toHaveValue("4");
+  await expect(button(page, "Эльфийский")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await page.locator(".forgeDetails summary").click();
+  await expect(parts.last()).toHaveAttribute("aria-pressed", "true");
+  await expect(field(page, "forgeCondition")).toHaveValue("0");
+  await expect(field(page, "rarity")).toHaveValue("legendary");
+  expect(await pictures()).toEqual(fresh);
+});
 test("Мастер подключает авторский набор к комнате и выдаёт новое оружие", async ({
   page: master,
   browser,
@@ -557,8 +721,11 @@ test("Зелье восстанавливает здоровье, а сняти�
     await button(master, "Подтвердить лечение").click();
     await expect(healing(player)).toContainText("2");
     await expect(healing(master)).toContainText("2");
+    const model = player.locator(".loadout .gearFigure canvas");
+    await expect(model).toHaveAccessibleName(/Щит/);
     await player.locator('[data-item="shield"]').click();
     await button(player, "Снять").click();
+    await expect(model).not.toHaveAccessibleName(/Щит/);
     await expect(player.locator("dialog.itemDialog")).toHaveCount(0);
     await player.locator('[data-item="shield"]').click();
     await expect(button(player, "Экипировать")).toBeVisible();
@@ -569,6 +736,7 @@ test("Зелье восстанавливает здоровье, а сняти�
     const member = button(master, /Эрик Северный/);
     await expect(member.locator(".ac")).toHaveText(String(hero.ac - 2));
     await button(player, "Экипировать").click();
+    await expect(model).toHaveAccessibleName(/Щит/);
     await expect(member.locator(".ac")).toHaveText(String(hero.ac));
   } finally {
     await player.close();

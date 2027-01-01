@@ -5,8 +5,17 @@ import { PGlite } from "@electric-sql/pglite";
 import pg from "pg";
 import { mkdir } from "node:fs/promises";
 import { party, type State } from "../src/model.js";
+import type { IncomingMessage } from "node:http";
 
-export async function createApp(dataDir?: string, url?: string, seed?: Seed) {
+export async function createApp(
+  dataDir?: string,
+  url?: string,
+  seed?: Seed,
+  lan?: {
+    authorize: (request: IncomingMessage) => boolean;
+    owner: (exists: boolean) => void;
+  },
+) {
   const app = Fastify({
     trustProxy:
       process.env.BEHIND_CADDY === "1"
@@ -35,7 +44,17 @@ export async function createApp(dataDir?: string, url?: string, seed?: Seed) {
     );
     return (row as { snapshot: State }).snapshot;
   }
-  const io = new Server(app.server, { pingInterval: 5000, pingTimeout: 4000 });
+  const io = new Server(app.server, {
+    pingInterval: 5000,
+    pingTimeout: 4000,
+    ...(lan && {
+      transports: ["websocket"] as ["websocket"],
+      allowRequest: (
+        req: IncomingMessage,
+        done: (err: string | null, ok: boolean) => void,
+      ) => done(null, lan.authorize(req)),
+    }),
+  });
   const demo = process.env.DISABLE_DEMO !== "1";
   if (!demo) io.use((_, next) => next(new Error("Demo disabled")));
   io.on("connection", (socket) => {
@@ -63,7 +82,7 @@ export async function createApp(dataDir?: string, url?: string, seed?: Seed) {
     );
     return op;
   }
-  await accounts(app, query, run, io, seed);
+  await accounts(app, query, run, io, seed, lan?.owner);
   app.get("/api/health", async () => {
     await query("SELECT 1");
     return { ok: true };

@@ -48,6 +48,33 @@ export function Circles({
 import type { Member } from "./rooms";
 import { spellbook, spellStats } from "./magic";
 import { signed } from "./rules";
+// Spells resolved at the physical table still need a reminder in the turn form.
+const concentration = new Set([
+  "guidance",
+  "bless",
+  "bane",
+  "resist",
+  "detect",
+  "invisible",
+  "web",
+  "fly",
+  "haste",
+  "polymorph",
+  "force",
+  "telekinesis",
+  "cloud",
+  "globe",
+  "sunbeam",
+  "maze",
+  "shape",
+  "gate",
+  "silence",
+  "beacon",
+  "guardians",
+  "banish",
+  "aura",
+  "earthquake",
+]);
 const details: Record<string, [string, string, string, string]> = {
   fire: [
     "Воплощение",
@@ -180,7 +207,16 @@ export function SpellDetail({
   const stats = spellStats(s, h);
   return (
     <details key={s.id} className="spellDetail">
-      <summary>Подробнее · {school}</summary>
+      <summary>
+        Подробнее · {school}
+        {concentration.has(s.id) && " · Концентрация"}
+      </summary>
+      {concentration.has(s.id) && (
+        <p>
+          Прежняя концентрация прервётся. При уроне сделайте спасбросок
+          Телосложения. Сл равна 10 или половине урона, если она больше.
+        </p>
+      )}
       {details[s.id] && (
         <>
           <p>

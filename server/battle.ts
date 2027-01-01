@@ -1235,6 +1235,7 @@ export async function battleService(
               (Array.isArray(cmd.rolls) && cmd.rolls.length
                 ? " · кости " + cmd.rolls.join(" + ")
                 : "");
+            if (p.heal && !before && t.hp) note += " · снова в сознании";
           }
           delete b.pending;
           spent();

@@ -91,7 +91,14 @@ export const classes = {
     ]),
   },
 };
+export type Physique = {
+  sex: "male" | "female";
+  fantasy: boolean;
+  build?: "slim" | "regular" | "strong";
+};
+export const defaultPhysique: Physique = { sex: "male", fantasy: false };
 export type Choices = {
+  physique?: Physique;
   learned?: string[];
   xp?: number;
   skilled?: boolean;
@@ -104,6 +111,7 @@ export type Choices = {
   kit: number;
 };
 export const initial: Choices = {
+  physique: defaultPhysique,
   firstName: "",
   lastName: "",
   race: "human",
@@ -158,6 +166,7 @@ export function sheet(c: Choices, rolls: number[]) {
 export type Character = ReturnType<typeof sheet> & {
   id: string;
   photo?: string;
+  loadout?: string[];
 };
 export type Profile = {
   user: { id: string; login: string; admin: boolean };

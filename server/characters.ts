@@ -1,10 +1,31 @@
 import { validTraining } from "../src/skills.js";
+import {
+  base,
+  equip,
+  saveLoadout,
+  starter,
+  wearable,
+} from "../src/equipment.js";
 import { collectItems } from "./inheritance.js";
 import type { FastifyInstance } from "fastify";
 import type { Query, Execute } from "./accounts.js";
 import { randomUUID } from "node:crypto";
 import { uuid, fullName } from "../src/rooms.js";
-import type { Character } from "../src/rules.js";
+import type { Character, Physique } from "../src/rules.js";
+
+export function readPhysique(value: unknown): Physique {
+  const { sex, fantasy, build } = (value ?? {}) as Partial<Physique>;
+  ensure(
+    (sex === "male" || sex === "female") &&
+      typeof fantasy === "boolean" &&
+      (build === undefined ||
+        build === "slim" ||
+        build === "regular" ||
+        build === "strong"),
+    "Проверьте комплекцию персонажа",
+  );
+  return { sex, fantasy, build };
+}
 
 function ensure(value: unknown, message: string, status = 400): asserts value {
   if (!value) throw Object.assign(new Error(message), { statusCode: status });
@@ -47,12 +68,36 @@ export async function characterService(
   ) {
     const hero = characters.find((h) => h.id === body.id);
     ensure(hero, "Персонаж не найден", 404);
+    if (body.op === "equip" || body.op === "unequip") {
+      const bag = starter(hero);
+      const item = base.find((i) => i.id === body.item);
+      ensure(
+        item && bag.items[item.id] > 0 && wearable(item),
+        "Выберите оружие или доспех из своего рюкзака",
+      );
+      if (body.op === "equip") equip(bag, item, base);
+      else bag.equipped = bag.equipped.filter((id) => id !== item.id);
+      saveLoadout(hero, bag);
+      await q("UPDATE characters SET data=$1 WHERE id=$2 AND owner=$3", [
+        JSON.stringify(hero),
+        hero.id,
+        uid,
+      ]);
+      return [];
+    }
     const seats = await q(
       "SELECT room,hero,candidate,state FROM seats WHERE hero=$1 OR candidate=$1 FOR UPDATE",
       [hero.id],
     );
     const changed = new Set<string>(seats.map((s) => s.room));
-    if (body.op === "photo") {
+    if (body.op === "physique") {
+      hero.physique = readPhysique(body.physique);
+      await q("UPDATE characters SET data=$1 WHERE id=$2 AND owner=$3", [
+        JSON.stringify(hero),
+        hero.id,
+        uid,
+      ]);
+    } else if (body.op === "photo") {
       const photo = body.photo;
       if (photo === null) {
         await q("DELETE FROM portraits WHERE hero=$1", [hero.id]);
@@ -69,6 +114,8 @@ export async function characterService(
           bytes.length > 100 && bytes.readUInt16BE(bytes.length - 2) === 0xffd9,
           "Файл повреждён",
         );
+        if (body.physique !== undefined)
+          hero.physique = readPhysique(body.physique);
         hero.photo = randomUUID();
         await q(
           "INSERT INTO portraits(id,hero,image) VALUES($1,$2,$3) ON CONFLICT(hero) DO UPDATE SET id=excluded.id,image=excluded.image",

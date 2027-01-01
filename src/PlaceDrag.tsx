@@ -96,6 +96,14 @@ export function trackDrag(
     y = ev.clientY;
     if (!ghost && Math.hypot(x - fromX, y - fromY) > 5) {
       ghost = handle.cloneNode(true) as HTMLElement;
+      ghost.setAttribute("aria-hidden", "true");
+      // cloneNode copies a canvas element but leaves its bitmap blank.
+      const source = handle.querySelector("canvas");
+      if (source)
+        ghost
+          .querySelector("canvas")
+          ?.getContext("2d")
+          ?.drawImage(source, 0, 0);
       ghost.classList.add("dragGhost");
       document.body.appendChild(ghost);
       draw();

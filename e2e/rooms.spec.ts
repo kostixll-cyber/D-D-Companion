@@ -62,6 +62,96 @@ async function capture(page: Page, name: string) {
   });
 }
 
+test("Аватарку меняет только владелец, мастер и второй игрок видят изменения без перезагрузки", async ({
+  page: master,
+  browser,
+}) => {
+  const player = await browser.newPage();
+  const other = await browser.newPage();
+  try {
+    await register(master);
+    const invite = await createRoom(master, "Портретная галерея", true);
+    for (const p of [player, other]) {
+      await register(p, invite);
+      await selectNewHero(p);
+      await button(p, "Войти в комнату").click();
+      await expect(p.locator(".hero").first()).toBeVisible();
+    }
+    await expect(master.locator(".hero")).toHaveCount(2);
+    for (const row of await player.locator(".hero").all()) {
+      await row.click();
+      if (await button(player, "Внешний вид персонажа").count()) break;
+    }
+    const edit = button(player, "Внешний вид персонажа");
+    const photo = (p: Page) => p.locator(".hero img.avatar");
+    await edit.click();
+    await button(player, "Страж").click();
+    await button(player, "Сохранить внешний вид").click();
+    await expect(photo(player)).toHaveJSProperty("naturalWidth", 320);
+    const first = await photo(player).getAttribute("src");
+    for (const p of [master, other]) {
+      await expect(photo(p)).toHaveAttribute("src", first!);
+      await expect(photo(p)).toHaveJSProperty("naturalWidth", 320);
+      await photo(p).click();
+      await expect(p.locator(".details img.avatar")).toHaveAttribute(
+        "src",
+        first!,
+      );
+      await expect(button(p, "Внешний вид персонажа")).toHaveCount(0);
+    }
+    await edit.click();
+    await expect(button(player, "Страж")).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await button(player, "Дуэлянт").click();
+    await button(player, "Сохранить внешний вид").click();
+    await expect(photo(player)).not.toHaveAttribute("src", first!);
+    const second = await photo(player).getAttribute("src");
+    for (const p of [master, other]) {
+      await expect(photo(p)).toHaveAttribute("src", second!);
+      await expect(p.locator(".details img.avatar")).toHaveAttribute(
+        "src",
+        second!,
+      );
+      await expect(photo(p)).toHaveJSProperty("naturalWidth", 320);
+      await expect(p.locator(".hero span.avatar")).toHaveCount(1);
+    }
+    const id = randomUUID();
+    for (const step of [
+      { op: "save", monsters: ["rat"], title: "Засада" },
+      { op: "start", revision: 0, exclude: [] },
+    ]) {
+      const response = await master.request.post("/api/rooms", {
+        data: {
+          action: "battle",
+          roomId: invite.split("#room=")[1],
+          id,
+          ...step,
+        },
+      });
+      await expect(response).toBeOK();
+    }
+    for (const p of [master, other]) {
+      await button(p, /Идёт бой/).click();
+      await expect(p.locator(".unit.ally img.avatar")).toHaveAttribute(
+        "src",
+        second!,
+      );
+      await expect(p.locator(".unit.ally img.avatar")).toHaveJSProperty(
+        "naturalWidth",
+        320,
+      );
+      await expect(p.locator(".unit.ally span.avatar")).toHaveCount(1);
+      await expect(p.locator(".unit.foe .avatar")).toHaveCount(0);
+      await capture(p, p === master ? "master-avatars" : "player-avatars");
+    }
+  } finally {
+    await player.close();
+    await other.close();
+  }
+});
+
 test("Приватная комната сохраняет приглашение при регистрации и героя после выхода", async ({
   page: master,
   browser,

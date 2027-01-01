@@ -23,6 +23,7 @@
     "@types/pg": "^8.23.1",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "jsqr": "^1.4.0",
     "prettier": "^3.10.3",
     "tsx": "^4.23.16",
     "typescript": "^5.9.3",
@@ -30,6 +31,9 @@
     "vitest": "^4.1.12"
   },
   "scripts": {
+    "wifi": "node --import tsx server/wifi.mjs",
+    "build:wifi": "node tools/build-wifi.mjs",
+    "test:wifi": "node tools/check-wifi.mjs",
     "test:pwa": "npm run build && node --import tsx pwa/mobile.mjs",
     "e2e": "node node_modules/@playwright/test/cli.js test",
     "dev": "node --import tsx server/start.ts --dev",

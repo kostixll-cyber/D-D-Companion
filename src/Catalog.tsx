@@ -1,10 +1,12 @@
 import { useId, useState } from "react";
+import { Icon } from "./ItemArt";
 import { kinds, type Item } from "./equipment";
 type Option = {
   id: string;
   name: string;
   kind: Item["kind"] | "monster";
   source?: string;
+  icon?: string;
 };
 const norm = (s: string) => s.toLowerCase().replaceAll("ё", "е").trim();
 export function matches(i: Pick<Option, "name" | "source">, q: string) {
@@ -126,6 +128,7 @@ export function ItemSearch({
               aria-selected={n === active}
               onClick={() => select(i)}
             >
+              {i.kind !== "monster" && <Icon item={i} />}
               {i.name}
               {i.source ? " · " + i.source : ""}
             </button>

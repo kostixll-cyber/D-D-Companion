@@ -3,6 +3,8 @@ import { originals } from "./inheritance.js";
 import { customMonster, validIcon } from "./custom.js";
 import { spellbook } from "../src/magic.js";
 import { dice } from "../src/dice.js";
+import { parseForge, respectsGrade } from "../src/forge.js";
+import { isRarity, rarity } from "../src/rarity.js";
 import { randomUUID } from "node:crypto";
 import type { Query } from "./accounts.js";
 import {
@@ -44,6 +46,10 @@ export function custom(i: Item, source: string): Item {
     kind: i.kind,
     usable: i.kind === "supply" && i.usable === true,
   };
+  if (i.rarity !== undefined) {
+    ensure(isRarity(i.rarity), "Проверьте редкость предмета");
+    item.rarity = i.rarity;
+  }
   if (i.icon) {
     ensure(validIcon(i.icon), "Некорректная иконка");
     item.icon = i.icon;
@@ -84,6 +90,10 @@ export function custom(i: Item, source: string): Item {
       "Укажите КД от 1 до 30 и учёт ловкости",
     );
     Object.assign(item, { ac: i.ac, dex: i.dex, shield: i.shield === true });
+  }
+  if (i.forge !== undefined) {
+    item.forge = parseForge(i.forge, item);
+    ensure(item.forge && respectsGrade(item.forge, rarity(item)), "Проверьте оформление в Кузнице");
   }
   return item;
 }
@@ -150,6 +160,12 @@ export async function economyService(
         if (old?.items.some((v: Item) => v.id === i.id)) item.id = i.id;
         return item;
       });
+      if (items.some((i) => i.forge) || old?.items.some((i: Item) => i.forge)) {
+        const [room] = await q("SELECT 1 FROM rooms WHERE master=$1 LIMIT 1", [
+          uid,
+        ]);
+        ensure(room, "Кузница доступна мастеру комнаты", 403);
+      }
       const monsters = (b.monsters ?? []).map((m: any) =>
         customMonster(m, old?.monsters ?? []),
       );
@@ -465,8 +481,13 @@ export async function economyService(
           (reason ? " · " + reason : "");
       } else {
         const actor = find(uid);
+        const dressing =
+          (op === "equip" || op === "unequip") &&
+          cmd.actorId === actor.character.id;
         ensure(
-          actor.active && (!cmd.actorId || cmd.actorId === actor.character.id),
+          dressing ||
+            (actor.active &&
+              (!cmd.actorId || cmd.actorId === actor.character.id)),
           "Войдите в игру текущим героем",
           403,
         );
@@ -637,6 +658,7 @@ export async function economyService(
               ensure(healed > 0, "Здоровье уже полное");
               target.hp += healed;
               message += " · +" + healed + " ОЗ";
+              if (target.hp === healed) message += " · снова в сознании";
             } else if (item === "arcane") {
               ensure(
                 target.bag.slots < slotMax(target.character),

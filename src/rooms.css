@@ -161,7 +161,6 @@
 .rooms .requests {
   margin-bottom: 18px !important;
 }
-.rooms .subtabs button:nth-child(5),
 .rooms .application button:first-of-type {
   margin-left: auto;
 }
@@ -284,10 +283,44 @@
   .rooms .hero .ac {
     display: none;
   }
-  .rooms .subtabs button:nth-child(5) {
-    margin-left: 0;
-  }
   .account .rooms .banner {
     margin-top: 12px;
   }
+}
+.rooms .partyFace {
+  display: inline-flex;
+  flex: none;
+  border-radius: 50%;
+}
+.rooms .partyFace.wounded {
+  box-shadow: 0 0 0 2px #e76561;
+}
+.rooms .partyFace.poisoned {
+  filter: sepia(0.4) hue-rotate(70deg);
+  box-shadow: 0 0 0 2px #b1db61;
+}
+.rooms .partyFace.fallen {
+  filter: grayscale(1);
+  opacity: 0.65;
+}
+.rooms .mailDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ffcf77;
+}
+.rooms .row.subtabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.rooms .subtabs button {
+  min-height: 42px;
+  flex: 1 0 auto;
+  padding: 10px;
+  font-size: 14px;
+}
+.rooms .subtabs button[aria-pressed="true"] {
+  background: #443364;
+  border-color: #bb93fa;
 }

@@ -57,7 +57,43 @@ export type Listing = {
     | "revoked";
   characterId?: string;
 };
+export type JournalNpc = {
+  id: string;
+  name: string;
+  place: string;
+  attitude: string;
+  notes: string;
+  seed: number;
+};
+export const conditions = [
+  "Отравлен",
+  "Благословение",
+  "Невидим",
+  "Горит",
+  "Концентрация",
+  "Парализован",
+  "Испуган",
+  "Ослеплён",
+  "Оглушён",
+  "Опутан",
+] as const;
+export type Desk = {
+  conditions?: Record<string, string[]>;
+  poll?: {
+    id: string;
+    question: string;
+    options: string[];
+    counts: number[];
+    closed: boolean;
+    mine?: number;
+  };
+  messages?: { id: string; text: string; at: string; to: string }[];
+  rolls?: { formula: string; faces: number[]; total: number; at: string }[];
+  latest?: string;
+};
 export type Room = Listing & {
+  desk?: Desk;
+  journal?: { diary: string; visited: string[]; npcs: JournalNpc[] };
   places?: PlaceInfo[];
   eventNotes?: Record<string, string>;
   pastChecks?: Record<

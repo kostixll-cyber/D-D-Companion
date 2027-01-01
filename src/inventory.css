@@ -23,60 +23,11 @@
   justify-content: space-between;
   margin-bottom: 12px;
 }
-.inventory .gearTitle h3 {
-  border: 0;
-  padding: 0;
-  margin: 0;
-}
+
 .gearTitle span {
   color: #f1c891;
   font-weight: 700;
   font-size: 14px;
-}
-.account .rooms .gearSlot {
-  display: grid;
-  width: 100%;
-  grid-template-columns: 46px minmax(0, 1fr);
-  text-align: left;
-  gap: 12px;
-  background: #322940;
-  border: 1px solid #4e425f;
-  border-radius: 12px;
-  padding: 10px;
-  margin-top: 7px;
-}
-.account .rooms .gearSlot:disabled {
-  opacity: 1;
-  color: #aca5bd;
-  border-style: dashed;
-  background: #171421;
-}
-.gearSlot .itemIcon {
-  width: 46px;
-  height: 46px;
-  border: 1px solid currentColor;
-}
-.gearSlot small,
-.gearSlot b,
-.gearSlot span span {
-  display: block;
-  overflow-wrap: anywhere;
-}
-.gearSlot small {
-  font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: 1.6px;
-  color: #ceafee;
-}
-.gearSlot b {
-  font-size: 15px;
-  margin-block: 3px;
-}
-.gearSlot span span {
-  font-size: 12px;
-  color: #cfc7de;
-  font-weight: 500;
-  line-height: 1.5;
 }
 .itemIcon.monster {
   color: #efad97;
@@ -124,6 +75,12 @@
 .money b,
 .loot b {
   animation: appear 0.35s;
+}
+.account .rooms .itemDialog .coinShortcuts button {
+  flex: 1 0 auto;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px;
 }
 .coin,
 .itemIcon {

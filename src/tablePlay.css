@@ -1,0 +1,252 @@
+.account .rooms .playerTurn h2 {
+  font-size: 21px;
+  margin: 6px 0;
+}
+.nextFighter {
+  color: #d3c4eb;
+  font-size: 13px;
+}
+.turnBudget,
+.pinnedSpells {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.turnBudget {
+  justify-content: space-between;
+}
+.account .rooms .turnBudget button,
+.account .rooms .pinnedSpells button {
+  padding: 6px 9px;
+  border-radius: 10px;
+  background: #3a2d4d;
+  color: #f3d9a8;
+}
+.account .rooms .pinnedSpells button[aria-pressed="true"] {
+  border-color: #e0b576;
+}
+@media (max-width: 600px) {
+  .account .rooms .playerTurn form {
+    margin: 8px 0;
+  }
+  .account .rooms .playerTurn form > button,
+  .account .rooms .playerTurn select {
+    padding: 8px;
+    min-height: 44px;
+    margin-block: 4px;
+  }
+  .account .rooms .playerTurn .circles {
+    gap: 4px;
+    margin: 6px 0;
+  }
+  .account .rooms .playerTurn .circles button {
+    min-width: 0;
+    padding: 7px;
+    grid-template-columns: auto auto;
+    font-size: 13px;
+  }
+  .playerTurn .circles svg {
+    display: none;
+  }
+}
+.tablePlay {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  max-width: 780px;
+  margin: auto;
+}
+.account .rooms .tableHero {
+  display: grid;
+  grid-template-columns: clamp(72px, 24vw, 118px) minmax(0, 1fr) 40px;
+  align-items: center;
+  gap: 12px;
+  background: linear-gradient(112deg, #302448, #211b30 50%, #1b1824);
+  border-color: #5c476e;
+  padding: 12px;
+}
+.tableHero > button {
+  color: #e6c990;
+  background: #ffffff09;
+  border-radius: 12px;
+  align-self: start;
+}
+.account .rooms .tableHero h2 {
+  margin: 2px 0 7px;
+  font:
+    700 clamp(19px, 5vw, 25px)/1.15 "PT Serif",
+    serif;
+}
+.tableHero small,
+.tableDice small {
+  display: block;
+  color: #bfb5d0;
+  font-size: 12px;
+  line-height: 1.55;
+}
+.tableHero progress + small {
+  margin-top: 7px;
+}
+.tableHero .tableMarks {
+  color: #efd398;
+  text-wrap: balance;
+}
+.tableVitals,
+.tableVitals span,
+.tableMode {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.tableVitals {
+  flex-wrap: wrap;
+  font-size: 14px;
+}
+.tableVitals span {
+  gap: 4px;
+}
+.tableVitals svg {
+  width: 16px;
+  color: #ed96a9;
+}
+.tableVitals span + span svg {
+  color: #c6a9ec;
+}
+.tableMode > button {
+  background: #463467;
+  border: 1px solid #6b5492;
+  border-radius: 10px;
+  min-width: 80px;
+  color: #eddcff;
+}
+.account .rooms .tableMode select {
+  padding: 9px;
+  margin: 9px 0;
+}
+.tableDice output {
+  display: block;
+  border-radius: 10px;
+  background: #171421;
+  color: #f2d394;
+  padding: 11px 12px;
+  font-size: 14px;
+  margin-bottom: 9px;
+}
+.tableOptions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(224px, 100%), 1fr));
+  gap: 6px;
+  align-items: start;
+}
+.tableOption {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 42px;
+  border-radius: 12px;
+  background: #302a40;
+  overflow: hidden;
+}
+.account .rooms .tableOption > button {
+  justify-content: space-between;
+  font-size: 14px;
+  min-height: 44px;
+  gap: 4px;
+  padding: 7px 10px;
+  text-align: left;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  color: #e9e3f2;
+}
+.tableOption > button b {
+  color: #cdb4fa;
+  white-space: nowrap;
+}
+.account .rooms .tableOption > button[aria-pressed] {
+  border-left: 1px solid var(--line);
+  justify-content: center;
+  color: #b2a1c4;
+}
+.account .rooms .tableOption > button[aria-pressed="true"] {
+  color: #eac48b;
+}
+.tableOption > div {
+  grid-column: 1/-1;
+  padding: 0 12px 10px;
+}
+.tableOption > div > button {
+  width: 100%;
+  margin-top: 5px;
+}
+.tableDice summary {
+  cursor: pointer;
+  color: #d9bfff;
+  padding: 9px 0;
+}
+.tableDice details {
+  margin: 0;
+  border-bottom: 1px solid var(--line);
+}
+@media (max-width: 500px) {
+  .account .rooms .tableHero {
+    gap: 7px;
+    position: relative;
+    grid-template-columns: clamp(72px, 22vw, 110px) minmax(0, 1fr);
+  }
+  .tableHero > button {
+    position: absolute;
+    right: 9px;
+    top: 8px;
+    width: 42px;
+  }
+  .tableHero h2,
+  .tableHero small:first-child {
+    padding-right: 43px;
+  }
+  .tableVitals {
+    font-size: 13px;
+  }
+}
+@media (min-width: 900px) {
+  .tablePlay:has(.playerTurn) {
+    max-width: none;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+  .tablePlay .playerTurn {
+    grid-column: 2;
+    grid-row: 1/3;
+  }
+}
+.tableHero .wornHero button.hideHead {
+  display: none;
+}
+.tableStats {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.tableDice output {
+  position: sticky;
+  top: 8px;
+  z-index: 1;
+  box-shadow: 0 2px 6px #0002;
+}
+.tableStats .tableOption button:first-child > span {
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+.tableStats .tableOption button:first-child > span > span {
+  display: none;
+}
+@media (min-width: 500px) {
+  .tableStats .tableOption button:first-child > span > span {
+    display: inline;
+  }
+}
+@media (min-width: 720px) {
+  .tableStats {
+    grid-template-columns: repeat(auto-fit, minmax(202px, 1fr));
+  }
+}

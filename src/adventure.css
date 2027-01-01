@@ -1,0 +1,194 @@
+.adventure {
+  min-width: 0;
+  --gold: #f5d399;
+  --mint: #8be8c7;
+}
+.adventure canvas {
+  image-rendering: pixelated;
+  flex: none;
+  border-radius: 9px;
+}
+.adventure .advTabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background: #161422;
+  padding: 4px;
+  margin-bottom: 14px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+}
+.adventure .advTabs button {
+  min-height: 44px;
+  padding: 4px;
+  background: none;
+  color: #c6bdd9;
+  border-color: transparent;
+}
+.adventure .advTabs [aria-pressed="true"] {
+  background: #473563;
+  border-color: #725498;
+  color: #ffedc8;
+}
+.advMap {
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px #8ae8bf33;
+}
+.advMap canvas {
+  display: block;
+  width: 100%;
+}
+.advMap .advMark {
+  position: absolute;
+  transform: translate(-50%, -55%);
+  width: 34%;
+  height: 32%;
+  display: flex;
+  align-items: end;
+}
+.advMark span {
+  display: block;
+  max-width: 100%;
+  color: #dfd3f8;
+  font-size: clamp(11px, 2.7vw, 13px);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  padding: 3px 6px;
+  border-radius: 6px;
+  box-shadow: 0 2px 6px #0006;
+  background: #15122af2;
+  border: 1px solid #efddff55;
+}
+.advMark[data-status="Посещено"] span {
+  color: var(--mint);
+}
+.advMark[data-status="Вы здесь"] span,
+.advMark[data-status="Здесь герои"] span {
+  color: var(--gold);
+  border-color: currentColor;
+}
+.adventure small {
+  color: #bfb5d0;
+  font-size: 13px;
+  display: block;
+}
+.advKey {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 12px;
+  margin: 12px 0;
+  font-size: 12px;
+  color: #d5c9e8;
+}
+.advKey span:first-child {
+  color: var(--gold);
+}
+.advKey span:nth-child(2) {
+  color: var(--mint);
+}
+@media (max-width: 900px) {
+  .advHistory section:last-child {
+    grid-row: 1;
+  }
+}
+.advFeat,
+.advStory,
+.advNpc,
+.advTotal {
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+}
+.advFeat,
+.advNpc,
+.advButtons,
+.advStory div,
+.advTotal {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.advFeat,
+.advTotal b {
+  color: var(--gold);
+}
+.advFeat svg {
+  width: 26px;
+  height: 26px;
+}
+.advFeat summary {
+  cursor: pointer;
+  color: var(--mint);
+}
+.adventure .advFeat details {
+  margin: 3px 0 0;
+  font-size: 13px;
+}
+.advStory div {
+  margin-bottom: 5px;
+  color: #c7a6ff;
+  font-size: 12px;
+}
+.advTotal {
+  justify-content: space-between;
+}
+.adventure textarea {
+  display: block;
+  width: 100%;
+  resize: vertical;
+  background: #16141f;
+  border-radius: 10px;
+  border: 1px solid #4d4360;
+  color: inherit;
+  font:
+    500 16px/1.6 Manrope,
+    sans-serif;
+  padding: 12px;
+  margin: 8px 0;
+}
+.adventure blockquote,
+.adventure p {
+  white-space: pre-wrap;
+}
+.adventure blockquote {
+  border-left: 3px solid #af89de;
+  padding-left: 12px;
+  margin: 12px 0;
+}
+.advButtons {
+  flex-wrap: wrap;
+}
+.adventure .secondary {
+  margin: 10px 0;
+}
+.advNpc {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+}
+.advNpc p {
+  grid-column: 1/-1;
+}
+.advNpc b {
+  color: var(--gold);
+  font-size: 16px;
+}
+@media (max-width: 520px) {
+  .adventure .advTabs button {
+    font-size: 12px;
+    padding: 2px;
+  }
+  .advNpc {
+    grid-template-columns: 64px minmax(0, 1fr);
+    gap: 8px;
+  }
+  .advNpc button {
+    grid-column: 2;
+    grid-row: 3;
+  }
+  .adventure .advNpc p {
+    margin: 0;
+    grid-row: 2;
+  }
+}

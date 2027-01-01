@@ -1,11 +1,13 @@
 import { limits, charges, roman } from "./progression";
+import { EquipmentBoard, gearDrag, heroState } from "./EquipmentBoard";
+import { GearComparison } from "./GearComparison";
+import { descriptionFor } from "./forge";
+import { rarity, rarities } from "./rarity";
 import { Features, Progress } from "./Progress";
 import { SkillSheet } from "./Training";
-import { proficiency, penalties } from "./equipment";
+import { proficiency, penalties, wearable } from "./equipment";
 import { ItemPicker, ItemDialog } from "./ItemPicker";
-import { classes } from "./rules";
-import { mod, signed } from "./rules";
-import { heroAttacks } from "./equipment";
+import { classes, type Profile } from "./rules";
 import { Spellbook } from "./Spellbook";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -14,7 +16,6 @@ import {
   FlaskConical,
   Heart,
   Shield,
-  Swords,
   Package,
   Hourglass,
   ArrowRight,
@@ -40,7 +41,12 @@ type Send = (
   data: Record<string, unknown>,
   after?: () => void,
 ) => Promise<void>;
-type Props = { room: Room; uid: string; send: Send };
+type Props = {
+  room: Room;
+  uid: string;
+  send: Send;
+  updateProfile?: (p: Profile) => void;
+};
 import { Icon } from "./ItemArt";
 function properties(i: Item) {
   return [
@@ -223,7 +229,13 @@ export function Inventory(props: Props & { fixed?: Member }) {
     </div>
   );
 }
-function BackpackView({ room, uid, send, owner }: Props & { owner: Member }) {
+function BackpackView({
+  room,
+  uid,
+  send,
+  owner,
+  updateProfile,
+}: Props & { owner: Member }) {
   const nowMaster = room.role === "master",
     mine = owner.userId === uid;
   const actor = room.members.find((m) => m.userId === uid);
@@ -232,6 +244,7 @@ function BackpackView({ room, uid, send, owner }: Props & { owner: Member }) {
     [modal, showModal] = useState<string | null>(null);
   const chosen = modal ?? "";
   const [category, group] = useState("all");
+  const backpack = useRef<HTMLElement>(null);
   const retry = useRef({ key: "", id: "" });
   useEffect(() => {
     if (!feedback) return;
@@ -240,6 +253,14 @@ function BackpackView({ room, uid, send, owner }: Props & { owner: Member }) {
   }, [feedback]);
   const effects = penalties(h, bag, room.catalog);
   const active = !!actor?.active;
+  const wear = mine
+    ? (item: Item, worn: boolean) =>
+        act(
+          worn ? "unequip" : "equip",
+          { item: item.id },
+          worn ? "Снаряжение снято" : "Снаряжение надето",
+        )
+    : undefined;
 
   const available = room.catalog.filter(
     (i) => bag.items[i.id] && (i.kind === category || category === "all"),
@@ -347,11 +368,18 @@ function BackpackView({ room, uid, send, owner }: Props & { owner: Member }) {
             save={(args) => act("prepare", args, "Магия подготовлена")}
           />
           {bag.antitoxinUntil && <Antitoxin until={bag.antitoxinUntil} />}
-          <Loadout
-            owner={owner}
+          <EquipmentBoard
+            updateProfile={mine ? updateProfile : undefined}
+            state={heroState(owner, room)}
+            hero={h}
+            bag={bag}
             catalog={room.catalog}
-            chosen={chosen}
             select={select}
+            equip={wear}
+            openBag={() => {
+              group("all");
+              backpack.current?.focus();
+            }}
           />
         </section>
         {nowMaster && (
@@ -361,7 +389,7 @@ function BackpackView({ room, uid, send, owner }: Props & { owner: Member }) {
           </button>
         )}
         <Money member={owner} selected={chosen} select={select} />
-        <section>
+        <section className="gearBackpack" ref={backpack} tabIndex={-1}>
           <h2>
             <Backpack />
             Рюкзак
@@ -382,6 +410,12 @@ function BackpackView({ room, uid, send, owner }: Props & { owner: Member }) {
               className="loot"
               key={i.id}
               data-item={i.id}
+              {...gearDrag(
+                i,
+                false,
+                bag.equipped.includes(i.id) ? undefined : wear,
+              )}
+              data-rarity={rarity(i)}
               aria-pressed={chosen === i.id}
               onClick={() => select(i.id)}
             >
@@ -389,6 +423,7 @@ function BackpackView({ room, uid, send, owner }: Props & { owner: Member }) {
               <span>
                 {i.name}
                 <small>
+                  <span className="rarityName">{rarities[rarity(i)]}</span> ·{" "}
                   {bag.equipped.includes(i.id)
                     ? "Экипировано"
                     : (i.source ?? kinds[i.kind])}
@@ -477,6 +512,7 @@ function InventoryItem({
   const to = take ? owner : others.find((m) => m.character.id === recipient);
   const equipped = bag.equipped.includes(asset);
   const [throwAt, aim] = useState(uid);
+  const quantity = useRef<HTMLInputElement>(null);
   const battle = room.battles.find((b) => b.phase === "active");
   const perform: typeof act = (...args) => {
     act(...args);
@@ -515,17 +551,23 @@ function InventoryItem({
         <p>Предмет больше недоступен.</p>
       ) : (
         <>
-          <div className="itemInfo">
+          <div className="itemInfo" data-rarity={item && rarity(item)}>
             <h3>
-              {item ? <Icon item={item} /> : <Coins />}
+              {item ? <Icon item={item} inspect /> : <Coins />}
               {name}
             </h3>
+            {item?.forge && <small>{descriptionFor(item)}</small>}
             <p>
               {item
                 ? properties(item)
                 : "Кошелёк общий для всех кампаний героя."}
             </p>
-            {item && <small>{item.source ?? "Базовый каталог · 5e"}</small>}
+            {item && (
+              <small>
+                <span className="rarityName">{rarities[rarity(item)]}</span> ·{" "}
+                {item.source ?? "Базовый каталог · 5e"}
+              </small>
+            )}
             <p>
               У героя · {held}
               {bag.equipped.includes(asset) ? " · Экипировано" : ""}
@@ -533,13 +575,23 @@ function InventoryItem({
             {item && ["weapon", "armor"].includes(item.kind) && (
               <p>{proficiency(h, bag, item).info}</p>
             )}
+            {step === "view" &&
+              item &&
+              ["weapon", "armor"].includes(item.kind) && (
+                <GearComparison
+                  hero={h}
+                  bag={bag}
+                  catalog={room.catalog}
+                  item={item}
+                />
+              )}
           </div>
           {step === "view" && !master ? (
             <div className="playerItem">
               {item &&
                 mine &&
-                active &&
-                (["weapon", "armor"].includes(item.kind) ? (
+                (active || wearable(item)) &&
+                (wearable(item) ? (
                   <>
                     <button
                       className="primary"
@@ -553,7 +605,6 @@ function InventoryItem({
                     >
                       {equipped ? "Снять" : "Экипировать"}
                     </button>
-                    {item.twoHanded && <p>Двуручное оружие снимает щит.</p>}
                   </>
                 ) : !item.usable ? (
                   <p>Хранится в рюкзаке. Можно передать.</p>
@@ -737,6 +788,8 @@ function InventoryItem({
                 Количество
                 <input
                   name="quantity"
+                  ref={quantity}
+                  inputMode="numeric"
                   required
                   min={1}
                   max={step === "grant" ? 1000000 : Math.min(held, 1000000)}
@@ -744,6 +797,29 @@ function InventoryItem({
                   defaultValue="1"
                 />
               </label>
+              {step === "transfer" && isCoin(asset) && held > 1 && (
+                <div className="row coinShortcuts">
+                  {[1, 5, 10]
+                    .filter((n) => n < held)
+                    .map((n) => (
+                      <button
+                        key={n}
+                        type="button"
+                        onClick={() => (quantity.current!.value = String(n))}
+                      >
+                        {n}
+                      </button>
+                    ))}
+                  {held <= 1000000 && (
+                    <button
+                      type="button"
+                      onClick={() => (quantity.current!.value = String(held))}
+                    >
+                      Все · {held}
+                    </button>
+                  )}
+                </div>
+              )}
               {!master && to && !to.active && (
                 <p>У мастера будет 20 секунд на подтверждение.</p>
               )}
@@ -791,104 +867,5 @@ function confirmTransfer(waived: boolean) {
     window.confirm(
       "Разрешение мастера не передаётся вместе с предметом. У получателя будут действовать его правила экипировки. Передать?",
     )
-  );
-}
-function Loadout({
-  owner,
-  catalog,
-  chosen,
-  select,
-}: {
-  owner: Member;
-  catalog: Item[];
-  chosen: string;
-  select: (id: string) => void;
-}) {
-  const { bag, character: h } = owner;
-  const worn = catalog.filter((i) => bag.equipped.includes(i.id));
-  const weapon = worn.find((i) => i.kind === "weapon"),
-    armor = worn.find((i) => i.kind === "armor" && !i.shield),
-    shield = worn.find((i) => i.shield);
-  const attack = heroAttacks(h, bag, catalog)[0];
-  const dex = mod(h.values[1]);
-  const applied =
-    armor?.dex === "none"
-      ? 0
-      : armor?.dex === "limited"
-        ? Math.min(2, dex)
-        : dex;
-  const slots = [
-    {
-      title: "Оружие",
-      item: weapon,
-      glyph: Swords,
-      empty: "Без оружия",
-      effect:
-        "к20" +
-        signed(attack.bonus) +
-        " к попаданию · " +
-        attack.formula +
-        " урона" +
-        (weapon?.twoHanded ? " · Двуручное" : ""),
-    },
-    {
-      title: "Доспех",
-      item: armor,
-      glyph: Shield,
-      empty: "Без доспеха",
-      effect:
-        armor?.dex === "none"
-          ? armor.ac + " КД · Ловкость не учитывается"
-          : (armor?.ac ?? 10) +
-            " КД · Ловкость " +
-            signed(applied) +
-            " = " +
-            (h.ac - (shield?.ac ?? 0)) +
-            " КД",
-    },
-    {
-      title: "Щит",
-      item: shield,
-      glyph: Shield,
-      empty: weapon?.twoHanded ? "Руки заняты" : "Свободная рука",
-      effect: shield
-        ? "+" + shield.ac + " КД"
-        : weapon?.twoHanded
-          ? "Двуручное оружие"
-          : "Щит не надет",
-    },
-  ];
-  return (
-    <div className="loadout">
-      <div className="gearTitle">
-        <h3>Экипировка</h3>
-        <span>
-          <Shield /> КД {h.ac}
-        </span>
-      </div>
-      {slots.map(({ title, item, glyph: Glyph, empty, effect }) => (
-        <button
-          type="button"
-          className="gearSlot"
-          key={title}
-          aria-pressed={!!item && item.id === chosen}
-          disabled={!item}
-          onClick={() => item && select(item.id)}
-        >
-          {item ? (
-            <Icon item={item} />
-          ) : (
-            <span className="itemIcon">
-              <Glyph />
-            </span>
-          )}
-          <span>
-            <small>{title}</small>
-            <b>{item?.name ?? empty}</b>
-            <span>{effect}</span>
-          </span>
-        </button>
-      ))}
-    </div>
   );
 }

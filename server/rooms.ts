@@ -1,9 +1,10 @@
 import { xp, advance, growSlots } from "../src/progression.js";
 import { randomInt } from "node:crypto";
-import { slotMax } from "../src/equipment.js";
+import { saveLoadout, slotMax } from "../src/equipment.js";
 import { classes } from "../src/rules.js";
 import { exportScenario, importScenario } from "./scenario.js";
 import { locations } from "./places.js";
+import { setupDesk, deskSnapshot } from "./desk.js";
 import { local } from "../src/rooms.js";
 import { distribute } from "./inheritance.js";
 import { recordStep } from "./battleHistory.js";
@@ -49,6 +50,7 @@ export async function roomService(
   await q(
     "CREATE UNIQUE INDEX IF NOT EXISTS current_session ON game_sessions(room) WHERE ended IS NULL",
   );
+  await setupDesk(q);
   const sockets = io.of("/rooms");
   sockets.use(async (socket, next) => {
     try {
@@ -67,6 +69,12 @@ export async function roomService(
   });
   // Only invalidate views. The authenticated API filters every new snapshot.
   async function notify(id: string, command?: Record<string, any>) {
+    if (command?.action === "desk" && command.op === "secret") return;
+    if (command?.action === "journal" && command.op === "diary") return;
+    if (command?.action === "desk" && command.op === "message") {
+      sockets.to(command.to).emit("refresh");
+      return;
+    }
     if (command?.action === "deleteRoom") {
       sockets.emit("refresh");
       return;
@@ -390,6 +398,7 @@ export async function roomService(
           409,
         );
         const next = advance(h, b);
+        if (next.loadout) saveLoadout(next);
         await q("UPDATE characters SET data=$1 WHERE id=$2", [
           JSON.stringify(next),
           h.id,
@@ -506,6 +515,8 @@ export async function roomService(
       else await q("DELETE FROM seats WHERE room=$1 AND player=$2", [id, uid]);
     } else if (
       a !== "place" &&
+      a !== "journal" &&
+      a !== "desk" &&
       a !== "read" &&
       a !== "create" &&
       a !== "economy" &&
@@ -653,6 +664,7 @@ export async function roomService(
     if (["join", "approve", "hp"].includes(a)) await distribute(q, id);
     const own = await seat(uid);
     const visible = master || own?.state === "joined";
+    check(visible || !["desk", "journal"].includes(a), "Нет доступа", 403);
     const members = visible
       ? await q(
           `SELECT s.player AS "userId", c.data AS character,c.wallet,v.place,v.moved_by_master AS "movedByMaster",v.bag,v.hp,v.dead,s.active FROM seats s JOIN characters c ON c.id=s.hero JOIN vitality v ON v.hero=s.hero AND v.room=s.room WHERE s.room=$1 AND s.state='joined' ORDER BY c.data->>'firstName',s.player`,
@@ -1162,14 +1174,19 @@ export async function roomService(
           [id, master, locationKey(current)],
         )
       : [];
+    const places = visible ? showPlaces(current) : [];
+    const extras = visible
+      ? await deskSnapshot(q, id, r.master, uid, members, places, b)
+      : {};
     return {
       ...listing({ ...r, ...own }, uid),
+      ...extras,
       ...inventory,
       customMonsters: master
         ? r.packs.flatMap((p: any) => p.monsters ?? [])
         : [],
       battles: battles.filter(here),
-      places: visible ? showPlaces(current) : [],
+      places,
       eventNotes: master ? r.event_notes : undefined,
       pastChecks,
       eventOrder,

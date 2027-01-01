@@ -149,6 +149,18 @@ progress::-webkit-progress-value {
 .account .avatar {
   display: block;
 }
+.account .raceBadge {
+  display: inline-block;
+  width: 24px;
+  aspect-ratio: 1;
+  vertical-align: middle;
+  border-radius: 7px;
+  margin-right: 6px;
+  box-shadow: 0 0 0 1px #b992ea66;
+}
+.account .pick .avatar {
+  width: 56px;
+}
 .account section {
   padding: 28px;
   animation: appear 0.24s;
@@ -180,7 +192,7 @@ progress::-webkit-progress-value {
   background:
     linear-gradient(90deg, #100e1afa 2%, #100e1ac9 34%, #100e1a16 77%),
     linear-gradient(0deg, #100f18, transparent 42%),
-    url(/atlas.png) 78% top/max(100%, 257vh) auto no-repeat;
+    url(/atlas.webp) 78% top/max(100%, 257vh) auto no-repeat;
 }
 .gate .wrap {
   max-width: 1100px;
@@ -210,6 +222,14 @@ progress::-webkit-progress-value {
   justify-items: center;
   gap: 18px;
   color: #c3bdd5;
+  padding: 18px;
+}
+.sessionPending [role="alert"] {
+  max-width: 390px;
+  text-align: center;
+}
+.sessionPending [role="alert"] button {
+  margin: 12px auto 0;
 }
 .passwordField {
   position: relative;
@@ -258,7 +278,6 @@ progress::-webkit-progress-value {
 }
 .pair,
 .pick,
-.kits,
 .collection,
 .numbers {
   display: grid;
@@ -360,17 +379,6 @@ progress::-webkit-progress-value {
 .attributes select {
   margin: 7px 0;
 }
-.kits {
-  margin: 18px 0;
-}
-.kits button {
-  flex-direction: column;
-  text-align: left;
-  align-items: start;
-  font-size: 14px;
-  line-height: 1.5;
-}
-.kits b,
 .summary {
   display: flex;
   align-items: center;
@@ -437,7 +445,7 @@ progress::-webkit-progress-value {
   .gateart {
     background:
       linear-gradient(0deg, #100f18 49%, transparent 94%),
-      url(/atlas.png) 78% top/auto 90% no-repeat;
+      url(/atlas.webp) 78% top/auto 90% no-repeat;
   }
   .gate .wrap {
     width: 92%;
@@ -470,8 +478,7 @@ progress::-webkit-progress-value {
   .account .collection {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .account .collection,
-  .kits {
+  .account .collection {
     grid-template-columns: 1fr;
   }
   .numbers {

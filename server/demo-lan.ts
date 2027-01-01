@@ -40,6 +40,7 @@ app.addHook("onRequest", async (req, reply) => {
         "/icon-192.png",
         "/icon-512.png",
         "/atlas.png",
+        "/atlas.webp",
       ].includes(path) || /^\/assets\/[\w.-]+$/.test(path)
     )
   )

@@ -1,4 +1,8 @@
-import { useState } from "react";
+import { useState, useRef, useLayoutEffect } from "react";
+import { animateArtifacts } from "./itemMagic";
+import { drawIcon } from "./forgeArt";
+import { paintItem } from "./itemSprites";
+import { base } from "./equipment";
 import {
   FlaskConical,
   Shirt,
@@ -35,8 +39,82 @@ const symbols = {
   book: BookOpen,
   wand: WandSparkles,
 };
-type Art = { kind: Item["kind"] | "monster"; icon?: string; shield?: boolean };
-export function Icon({ item }: { item: Art }) {
+type Art = Partial<Omit<Item, "kind">> & {
+  kind: Item["kind"] | "monster";
+};
+const builtIn = new Set(base.map((i) => i.id));
+const examples = {
+  weapon: "longsword",
+  armor: "plate",
+  supply: "explorer",
+  potion: "healing",
+};
+function ItemSprite({
+  id,
+  item,
+  size,
+}: {
+  id: string;
+  item: Art;
+  size: number;
+}) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  useLayoutEffect(() => {
+    const ctx = canvas.current!.getContext("2d")!;
+    ctx.clearRect(0, 0, size, size);
+    ctx.save();
+    if (item.kind === "weapon" || item.kind === "armor") {
+      const view: Item = {
+        ...item,
+        kind: item.kind,
+        name: item.name || "",
+        id: item.id || id,
+        description: "",
+      };
+      drawIcon(ctx, view, size);
+      ctx.restore();
+      if (size >= 192)
+        return animateArtifacts(
+          ctx.canvas,
+          [{ item: view, x: 32, y: 30 }],
+          64,
+          64,
+          1.3,
+        );
+      return;
+    } else {
+      ctx.scale(size / 24, size / 24);
+      paintItem(ctx, id, true);
+    }
+    ctx.restore();
+  }, [
+    id,
+    size,
+    item.kind,
+    item.name,
+    item.shield,
+    item.rarity,
+    item.dex,
+    item.twoHanded,
+    JSON.stringify(item.forge),
+  ]);
+  return (
+    <canvas
+      aria-hidden="true"
+      ref={canvas}
+      width={size}
+      height={size}
+      data-sprite={item.forge?.model ?? id}
+    />
+  );
+}
+export function Icon({
+  item,
+  inspect = false,
+}: {
+  item: Art;
+  inspect?: boolean;
+}) {
   const Symbol =
     symbols[item.icon as keyof typeof symbols] ??
     (item.kind === "monster"
@@ -45,9 +123,21 @@ export function Icon({ item }: { item: Art }) {
         ? Shirt
         : symbols[item.kind]);
   return (
-    <span className={"itemIcon " + item.kind}>
+    <span className={"itemIcon " + item.kind + (inspect ? " inspectItem" : "")}>
       {item.icon?.startsWith("data:image/") ? (
         <img src={item.icon} alt="" />
+      ) : !item.icon && item.kind !== "monster" ? (
+        <ItemSprite
+          item={item}
+          size={inspect ? 192 : 48}
+          id={
+            item.id && builtIn.has(item.id)
+              ? item.id
+              : item.shield
+                ? "shield"
+                : examples[item.kind]
+          }
+        />
       ) : (
         <Symbol />
       )}

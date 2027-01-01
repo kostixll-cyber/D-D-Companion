@@ -1,6 +1,8 @@
 import { ItemSearch, Options, matches } from "./Catalog";
 import { MonsterEditor, createMonster } from "./MonsterEditor";
 import { dice } from "./dice";
+import { ForgeEditor, RarityPicker } from "./ForgeEditor";
+import { compatible } from "./forge";
 import { ArtPicker } from "./ItemArt";
 import { useRef, useState } from "react";
 import {
@@ -14,7 +16,13 @@ import {
 import { api } from "./api";
 import { type Item, type Pack, kinds } from "./equipment";
 
-type Props = { packs: Pack[]; update: (p: Pack[]) => void };
+type Props = { packs: Pack[]; update: (p: Pack[]) => void; canForge: boolean };
+function patchItem(item: Item, patch: Partial<Item>) {
+  const next = { ...item, ...patch };
+  if (next.kind !== "armor") delete next.shield;
+  if (next.forge && !compatible(next, next.forge.model)) delete next.forge;
+  return next;
+}
 const entry = (): Item => ({
   id: crypto.randomUUID(),
   kind: "weapon",
@@ -27,7 +35,7 @@ const entry = (): Item => ({
   ac: 11,
 });
 
-export function Packs({ packs, update }: Props) {
+export function Packs({ packs, update, canForge }: Props) {
   const [draft, set] = useState<Pack>(),
     [error, fail] = useState(""),
     [busy, wait] = useState(false);
@@ -149,12 +157,14 @@ export function Packs({ packs, update }: Props) {
         monsters: monsters.filter((m) => m !== monster),
         items: [
           ...draft.items,
-          {
-            ...entry(),
-            ...(saved && "kind" in saved ? saved : {}),
-            ...shared,
-            kind: kind as Item["kind"],
-          },
+          patchItem(
+            {
+              ...entry(),
+              ...(saved && "kind" in saved ? saved : {}),
+              ...shared,
+            },
+            { kind: kind as Item["kind"] },
+          ),
         ],
       });
     } else
@@ -170,7 +180,7 @@ export function Packs({ packs, update }: Props) {
   const change = (patch: Partial<Item>) =>
     set({
       ...draft,
-      items: draft.items.map((v, i) => (i === index ? { ...v, ...patch } : v)),
+      items: draft.items.map((v, i) => (i === index ? patchItem(v, patch) : v)),
     });
   return (
     <section className="workshop">
@@ -321,6 +331,36 @@ export function Packs({ packs, update }: Props) {
                   onChange={(e) => change({ name: e.target.value })}
                 />
               </label>
+              {item.kind === "armor" && (
+                <label className="pack-check">
+                  <input
+                    type="checkbox"
+                    checked={!!item.shield}
+                    onChange={(e) =>
+                      change({
+                        shield: e.target.checked,
+                        ac: e.target.checked ? 2 : 11,
+                      })
+                    }
+                  />
+                  Щит
+                </label>
+              )}
+              {canForge && (item.kind === "weapon" || item.kind === "armor") ? (
+                <ForgeEditor
+                  key={"forge-" + item.id}
+                  item={item}
+                  change={change}
+                />
+              ) : (
+                <>
+                  <RarityPicker item={item} change={change} />
+                  {!canForge &&
+                    (item.kind === "weapon" || item.kind === "armor") && (
+                      <p>Создайте комнату, чтобы открыть Кузницу мастера.</p>
+                    )}
+                </>
+              )}
               <ArtPicker key={item.id} item={item} change={change} />
               {item.kind === "weapon" && (
                 <>
@@ -405,19 +445,6 @@ export function Packs({ packs, update }: Props) {
                       </label>
                     )}
                   </div>
-                  <label className="pack-check">
-                    <input
-                      type="checkbox"
-                      checked={!!item.shield}
-                      onChange={(e) =>
-                        change({
-                          shield: e.target.checked,
-                          ac: e.target.checked ? 2 : 11,
-                        })
-                      }
-                    />
-                    Щит
-                  </label>
                 </>
               )}
               {item.kind === "weapon" && (

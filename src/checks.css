@@ -351,6 +351,16 @@
   font-size: 14px;
   letter-spacing: normal;
 }
+.combat .unit strong:has(.avatar) {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+}
+.combat .unit .avatar,
+.combat.playerTurn h2 .avatar {
+  width: 36px;
+  height: 36px;
+}
 .combat .unit progress {
   accent-color: #58d4a9;
 }

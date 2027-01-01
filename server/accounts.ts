@@ -1,5 +1,5 @@
 import { validTraining } from "../src/skills.js";
-import { characterService } from "./characters.js";
+import { characterService, readPhysique } from "./characters.js";
 import { roomService } from "./rooms.js";
 import type { Server } from "socket.io";
 import type { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
@@ -85,6 +85,7 @@ function choices(b: Choices, optional = false): Choices {
     "Проверьте владения класса и компетентность",
   );
   return {
+    physique: b.physique === undefined ? undefined : readPhysique(b.physique),
     training: b.training
       ? { skills: b.training.skills, expertise: b.training.expertise }
       : undefined,
@@ -108,6 +109,7 @@ export async function accounts(
   run: Execute,
   io: Server,
   seed?: Seed,
+  owner?: (exists: boolean) => void,
 ) {
   for (const sql of [
     "CREATE TABLE IF NOT EXISTS accounts(id uuid primary key,login text unique not null, first_name text,last_name text,gender text,hash text not null,admin boolean default false,blocked boolean default false,draft jsonb,reset_hash text,expires timestamptz)",
@@ -132,10 +134,14 @@ export async function accounts(
         [randomUUID(), login, await hash(seed.password)],
       );
   }
+  if (owner)
+    owner((await q("SELECT 1 FROM accounts WHERE admin LIMIT 1")).length > 0);
+  const cookieName = owner ? "ember_session" : "md_session";
+  const sessionPattern = new RegExp(
+    "(?:^|; *)" + cookieName + "=([a-f0-9]{64})(?:;|$)",
+  );
   const ticketFrom = (cookie?: string) =>
-    digest(
-      cookie?.match(/(?:^|; *)md_session=([a-f0-9]{64})(?:;|$)/)?.[1] ?? "",
-    );
+    digest(cookie?.match(sessionPattern)?.[1] ?? "");
   const rooms = await roomService(app, io, q, run, ticketFrom);
   const manageCharacter = await characterService(app, q, run, ticketFrom);
   const limits = new Map<string, { until: number; count: number }>();
@@ -160,7 +166,8 @@ export async function accounts(
     function cookie(token: string) {
       reply.header(
         "Set-Cookie",
-        "md_session=" +
+        cookieName +
+          "=" +
           token +
           "; Path=/; HttpOnly; SameSite=Lax; Max-Age=" +
           (token ? 604800 : 0) +
@@ -327,7 +334,8 @@ export async function accounts(
     let draft: Draft | null = user.draft;
     const characters = (
       await q(
-        "SELECT data FROM characters WHERE owner=$1 ORDER BY created DESC",
+        "SELECT data FROM characters WHERE owner=$1 ORDER BY created DESC" +
+          (path === "character" ? " FOR UPDATE" : ""),
         [uid],
       )
     ).map((r) => r.data);
@@ -452,6 +460,8 @@ export async function accounts(
           try {
             const result = await handle(path, req, reply);
             await q("COMMIT");
+            if (path === "register" && req.body && (req.body as any).invite)
+              owner?.(true);
             if (
               (path === "sets" || path === "character") &&
               "changedRooms" in result

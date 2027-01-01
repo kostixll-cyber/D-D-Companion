@@ -1,4 +1,9 @@
+import { available, inviteUrl } from "./connection";
 import { TrainingEditor } from "./Training";
+import { RaceIcon } from "./RaceIcon";
+import { KitChoice, PhysiqueControls } from "./GearPreview";
+import { PortraitStudio, Sprite } from "./studioEntry";
+import { parseLook, lookCode } from "./portraitStyle";
 import { suggested } from "./skills";
 import { useEffect, useState, useRef, type FormEvent } from "react";
 import {
@@ -16,7 +21,6 @@ import {
   Castle,
   Copy,
   ShieldCheck,
-  Check,
 } from "lucide-react";
 import {
   sheet,
@@ -35,8 +39,9 @@ import {
 } from "./rules";
 import "./account.css";
 
-import { api } from "./api";
-import { Rooms } from "./RoomView";
+import { api, AccessCheckRequired, SessionUnavailable } from "./api";
+import { deferred } from "./deferred";
+const Rooms = deferred(() => import("./RoomView").then((m) => m.Rooms));
 function Brand() {
   return (
     <div className="logo">
@@ -122,7 +127,7 @@ function Admin({ run }: { run: Run }) {
                           action: a,
                         });
                         if (result.token)
-                          show(location.origin + "/#reset=" + result.token);
+                          show(inviteUrl("#reset=" + result.token));
                         await refresh();
                       });
                     }}
@@ -158,6 +163,10 @@ function Wizard({
 }) {
   const [c, change] = useState<Choices>(() => ({
       ...draft.choices,
+      physique: draft.choices.physique && {
+        ...draft.choices.physique,
+        fantasy: false,
+      },
       training: draft.choices.training ?? suggested(draft.choices),
     })),
     [step, next] = useState(0);
@@ -286,12 +295,18 @@ function Wizard({
                 </label>
               ))}
             </div>
+            <PhysiqueControls
+              sexOnly
+              value={c.physique}
+              change={(physique) => set({ physique })}
+            />
             <h3>Раса</h3>
             <div className="pick">
               {(Object.keys(races) as Choices["race"][]).map((r) => (
                 <button
                   key={r}
                   type="button"
+                  aria-label={races[r].name}
                   aria-pressed={c.race === r}
                   onClick={() => set({ race: r })}
                 >
@@ -427,7 +442,6 @@ function Wizard({
         ) : (
           <>
             <div className="row">
-              <Portrait race={c.race} />
               <div>
                 {c.firstName} {c.lastName}
                 <p>
@@ -439,22 +453,19 @@ function Wizard({
               hero={hero}
               change={(training) => set({ training })}
             />
+            <PhysiqueControls
+              value={c.physique}
+              change={(physique) => set({ physique })}
+            />
             <h3>Стартовый комплект</h3>
-            <div className="kits">
-              {role.kits.map((kit, i) => (
-                <button
-                  type="button"
-                  aria-pressed={i === c.kit}
-                  key={i}
-                  onClick={() => set({ kit: i })}
-                >
-                  <b>
-                    {i === c.kit && <Check />}Комплект {i + 1}
-                  </b>
-                  {kit.join(", ")}
-                </button>
-              ))}
-            </div>
+            <KitChoice
+              race={c.race}
+              physique={c.physique}
+              classId={c.classId}
+              kit={c.kit}
+              ac={hero.ac}
+              choose={(kit) => set({ kit })}
+            />
             <Summary hero={hero} />
           </>
         )}
@@ -518,7 +529,20 @@ function PasswordField({
   );
 }
 export function Account({ route }: { route: number }) {
-  const roomRoute = /^#(room=|rooms$|master$|catalog=)/.test(location.hash);
+  const preset = location.hash.startsWith("#avatar=")
+    ? parseLook(location.hash.slice(8))
+    : undefined;
+  const atelier = preset ? "#atelier=" + lookCode(preset) : "#atelier";
+  const [avatarTarget, chooseAvatar] = useState("");
+  const [accessRequired, requireAccess] = useState(false);
+  const renewAccess = () => {
+    const path = import.meta.env.PROD ? "/connect.html" : "/";
+    location.replace(path + "?renew=" + Date.now() + location.hash);
+  };
+  const gearList = location.hash === "#gear";
+  const roomRoute = /^#(room=|rooms$|master$|catalog=|equipment=)/.test(
+    location.hash,
+  );
   const owner = location.hash.startsWith("#owner=");
   const [profile, update] = useState<Profile | null | undefined>(
       owner || location.hash.startsWith("#reset=") ? null : undefined,
@@ -563,6 +587,7 @@ export function Account({ route }: { route: number }) {
   }
   useEffect(() => {
     go("home");
+    chooseAvatar("");
     fail("");
   }, [route]);
   useEffect(() => {
@@ -577,18 +602,30 @@ export function Account({ route }: { route: number }) {
     const restore = () => {
       if (document.hidden || lock.current) return;
       clearTimeout(timer);
-      if (!navigator.onLine) {
+      if (!available()) {
         fail("Нет сети. Откроем приложение, когда связь восстановится.");
         wait(false);
         return;
       }
       run(async () => {
         try {
-          update(await api("me"));
+          const restored = await api("me");
+          requireAccess(false);
+          update(restored);
         } catch (e) {
+          if (cancelled) return;
+          if (e instanceof AccessCheckRequired) {
+            requireAccess(true);
+            return;
+          }
+          requireAccess(false);
           if ((e as any).status === 401) update(null);
-          else if (!cancelled) {
-            fail("Нет связи с сервером. Повторим подключение автоматически.");
+          else {
+            const reason =
+              e instanceof SessionUnavailable
+                ? e.message
+                : "Нет связи с сервером.";
+            fail(reason + " Повторим подключение автоматически.");
             timer = window.setTimeout(restore, delay);
             delay = Math.min(delay * 2, 30000);
           }
@@ -611,15 +648,21 @@ export function Account({ route }: { route: number }) {
   useEffect(() => {
     if (!profile) return;
     const check = async () => {
-      if (document.hidden || !navigator.onLine || lock.current) return;
+      if (document.hidden || !available() || lock.current) return;
       try {
         const p = await api("me");
+        requireAccess(false);
         if (p.user.id !== profile.user.id) {
           home();
           update(p);
         }
       } catch (e) {
+        if (e instanceof AccessCheckRequired) {
+          requireAccess(true);
+          return;
+        }
         if ((e as any).status === 401) {
+          requireAccess(false);
           update(null);
           home();
         }
@@ -642,7 +685,8 @@ export function Account({ route }: { route: number }) {
     run(async () => {
       if (reset) {
         await api("reset", { ...body, token: location.hash.slice(7) });
-        if (!roomRoute) history.replaceState(null, "", "/");
+        if (!roomRoute && !preset && !gearList)
+          history.replaceState(null, "", "/");
         tab("login");
         fail("Пароль изменён. Войдите с новым паролем.");
       } else {
@@ -652,21 +696,37 @@ export function Account({ route }: { route: number }) {
             owner ? { ...body, invite: location.hash.slice(7) } : body,
           ),
         );
-        if (!roomRoute) history.replaceState(null, "", "/");
+        if (!roomRoute && !preset && !gearList)
+          history.replaceState(null, "", "/");
         tab("login");
         home();
       }
     });
   };
-  const alert = error && <p role="alert">{error}</p>;
+  const alert = accessRequired ? (
+    <div role="alert">
+      <p>Чтобы продолжить, подтвердите вход в браузере.</p>
+      <button type="button" className="primary" onClick={renewAccess}>
+        Подтвердить вход
+      </button>
+    </div>
+  ) : (
+    error && <p role="alert">{error}</p>
+  );
   if (profile === undefined)
     return (
       <div className="account sessionPending">
         <Brand />
-        {error ? (
+        {accessRequired ? (
+          alert
+        ) : error ? (
           <>
             {alert}
-            <button className="secondary" onClick={() => location.reload()}>
+            <button
+              className="secondary"
+              onClick={renewAccess}
+              disabled={!available()}
+            >
               Повторить
             </button>
           </>
@@ -682,6 +742,15 @@ export function Account({ route }: { route: number }) {
         <div className="wrap">
           <Brand />
           <section>
+            {preset && (
+              <div className="pendingAvatar">
+                <Sprite look={preset} />
+                <span>
+                  Войдите или зарегистрируйтесь, чтобы выбрать героя для этой
+                  аватарки.
+                </span>
+              </div>
+            )}
             <strong>
               {location.hash.startsWith("#room=")
                 ? "ПРИГЛАШЕНИЕ В КОМНАТУ"
@@ -763,7 +832,8 @@ export function Account({ route }: { route: number }) {
                   location.hash = "home";
                   return;
                 }
-                if (!roomRoute) history.replaceState(null, "", "/");
+                if (!roomRoute && !preset && !gearList)
+                  history.replaceState(null, "", "/");
                 tab(register || reset ? "login" : "register");
                 fail("");
               }}
@@ -777,11 +847,15 @@ export function Account({ route }: { route: number }) {
               </details>
             )}
           </section>
-          <DemoLink />
+          <div className="portraitLinks">
+            <DemoLink />
+            <a href={atelier}>Мастерская персонажа</a>
+          </div>
         </div>
       </div>
     );
   const { characters, draft, user } = profile;
+  const target = characters.find((h) => h.id === avatarTarget);
   return (
     <div className="account">
       <header>
@@ -809,7 +883,7 @@ export function Account({ route }: { route: number }) {
               <button
                 onClick={() => {
                   home();
-                  if (roomRoute) location.hash = "home";
+                  if (roomRoute || preset || gearList) location.hash = "home";
                 }}
               >
                 <Users />
@@ -836,6 +910,8 @@ export function Account({ route }: { route: number }) {
                 </button>
               )}
               <DemoLink />
+              {!roomRoute && !gearList && <a href="#gear">Экипировка</a>}
+              <a href={atelier}>Мастерская персонажа</a>
             </>
           )}
         </div>
@@ -861,7 +937,23 @@ export function Account({ route }: { route: number }) {
             <>
               <div className="banner">
                 <strong>КОЛЛЕКЦИЯ · {characters.length} / 20</strong>
-                <h1>Мои персонажи</h1>
+                <h1>
+                  {preset
+                    ? "Кому назначить аватарку?"
+                    : gearList
+                      ? "Экипировка героев"
+                      : "Мои персонажи"}
+                </h1>
+                {preset && (
+                  <div className="pendingAvatar">
+                    <Sprite look={preset} />
+                    <span>
+                      {characters.length ? "Выберите героя" : "Создайте героя"}{" "}
+                      для примерки. Раса и класс подстроятся под его лист.
+                      Подтвердите результат в редакторе.
+                    </span>
+                  </div>
+                )}
                 <button
                   className="primary"
                   disabled={characters.length >= 20}
@@ -894,7 +986,12 @@ export function Account({ route }: { route: number }) {
                     <button
                       className="card"
                       key={h.id}
-                      onClick={() => (location.hash = "catalog=" + h.id)}
+                      onClick={() =>
+                        preset
+                          ? chooseAvatar(h.id)
+                          : (location.hash =
+                              (gearList ? "equipment=" : "catalog=") + h.id)
+                      }
                     >
                       <Portrait race={h.race} photo={h.photo} />
                       <div>
@@ -902,13 +999,26 @@ export function Account({ route }: { route: number }) {
                           {h.firstName} {h.lastName}
                         </b>
                         <p>
-                          {races[h.race].name} · {classes[h.classId].name} · Ур.{" "}
-                          {h.level}
+                          {h.photo && (
+                            <RaceIcon race={h.race} className="raceBadge" />
+                          )}
+                          {races[h.race].name} · {classes[h.classId].name} · Ур.&nbsp;{h.level}
                         </p>
                       </div>
                     </button>
                   ))}
                 </div>
+              )}
+              {preset && target && (
+                <PortraitStudio
+                  hero={target}
+                  preset={preset}
+                  close={() => chooseAvatar("")}
+                  update={(next) => {
+                    update(next);
+                    location.hash = "home";
+                  }}
+                />
               )}
             </>
           )}

@@ -1,4 +1,5 @@
 import { createRoot } from "react-dom/client";
+import { parseLook } from "./portraitStyle";
 import { useState, useEffect, useRef } from "react";
 import { io } from "socket.io-client";
 import {
@@ -18,9 +19,7 @@ import {
   WifiOff,
 } from "lucide-react";
 import type { State } from "./model";
-import "@fontsource/manrope/600.css";
-import "@fontsource/manrope/800.css";
-import "@fontsource/pt-serif/700.css";
+import "./fonts.css";
 import "./style.css";
 
 const key = "demo:v1";
@@ -31,6 +30,7 @@ const clock = (value: string) =>
     minute: "2-digit",
   });
 import { Account } from "./Account";
+import { PortraitStudio } from "./studioEntry";
 import { Effect } from "./Effect";
 function App() {
   const [state, set] = useState<State | null>(() => {
@@ -416,13 +416,25 @@ function UpdateNotice() {
   );
 }
 const root = createRoot(document.getElementById("root")!);
+if (location.pathname === "/atelier.html") {
+  history.replaceState(null, "", "/#atelier");
+} else if (location.pathname === "/gear.html") {
+  history.replaceState(null, "", "/#gear");
+} else if (location.pathname === "/connect.html") {
+  history.replaceState(null, "", "/" + location.hash);
+}
 let routeNumber = 0;
 function render() {
   root.render(
     <>
       <UpdateNotice />
-      {import.meta.env.VITE_DISABLE_DEMO !== "1" &&
-      location.hash === "#demo" ? (
+      {/^#atelier(=|$)/.test(location.hash) ? (
+        <PortraitStudio
+          key={location.hash}
+          preset={parseLook(location.hash.slice(9))}
+        />
+      ) : import.meta.env.VITE_DISABLE_DEMO !== "1" &&
+        location.hash === "#demo" ? (
         <App />
       ) : (
         <Account

@@ -1,5 +1,6 @@
 import { coins, isCoin } from "./equipment";
-import { ScenarioFiles } from "./ScenarioFiles";
+import {deferred} from "./deferred";
+const ScenarioFiles=deferred(()=>import("./ScenarioFiles").then(m=>m.ScenarioFiles))
 import { trackDrag, MoveScene } from "./PlaceDrag";
 import { CampaignMap } from "./CampaignMap";
 import { LocationControls, Party, PlaceForm } from "./Places";

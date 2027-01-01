@@ -20,6 +20,8 @@ export const kinds = {
   potion: "Зелья",
 };
 export type Item = {
+  forge?: import("./forge").Forge;
+  rarity?: import("./rarity").Rarity;
   training?: "simple" | "martial" | "free";
   heavy?: boolean;
   minStrength?: number;
@@ -267,37 +269,58 @@ export const base: Item[] = [
     description: "Снаряжение и припасы",
   })),
 ];
-export function starter(h: Character): Bag {
-  const bag: Bag = { items: {}, equipped: [], slots: slotMax(h) };
-  growSlots(bag, h);
+// The preview and a new character's bag must agree on quantities and occupied hands.
+export function startingGear(names: string[]): Pick<Bag, "items" | "equipped"> {
+  const items: Bag["items"] = {};
   const stacks: Record<string, [string, number]> = {
     "20 стрел": ["arrow", 20],
     "20 болтов": ["bolt", 20],
     "Два ручных топора": ["axe", 2],
     "Два кинжала": ["dagger", 2],
   };
-  for (const name of h.items) {
+  for (const name of names) {
     const [id, count] = stacks[name] ?? [
       base.find((i) => i.name === name)!.id,
       1,
     ];
-    bag.items[id] = count;
+    items[id] = count;
   }
-  bag.original = { ...bag.items };
-  const available = base.filter((i) => bag.items[i.id]);
-  bag.equipped = available.filter((i) => i.kind === "armor").map((i) => i.id);
-  const first = h.items
+  const available = base.filter((i) => items[i.id]);
+  const equipped = available.filter((i) => i.kind === "armor").map((i) => i.id);
+  const first = names
     .map((n) =>
       available.find(
         (i) =>
           i.name === n &&
           i.kind === "weapon" &&
-          (!i.twoHanded || !bag.items.shield),
+          (!i.twoHanded || !items.shield),
       ),
     )
     .find(Boolean);
-  if (first) bag.equipped.push(first.id);
+  if (first) equipped.push(first.id);
+  return { items, equipped };
+}
+export function starter(h: Character): Bag {
+  const bag: Bag = { ...startingGear(h.items), slots: slotMax(h) };
+  // An empty selection means the owner deliberately removed everything.
+  if (h.loadout) {
+    bag.equipped = [];
+    for (const id of h.loadout) {
+      const item = base.find((i) => i.id === id);
+      if (item && bag.items[id] > 0 && wearable(item)) equip(bag, item, base);
+    }
+  }
+  growSlots(bag, h);
+  bag.original = { ...bag.items };
   return bag;
+}
+export function wearable(item: Item) {
+  return item.kind === "weapon" || item.kind === "armor";
+}
+export function saveLoadout(hero: Character, bag = starter(hero)) {
+  // Keep the original kit names, including stacks, for future rooms.
+  const { ac, attacks } = geared(hero, bag, base);
+  Object.assign(hero, { ac, attacks, loadout: bag.equipped });
 }
 export function equip(b: Bag, item: Item, catalog: Item[]) {
   b.equipped = b.equipped.filter((id) => {

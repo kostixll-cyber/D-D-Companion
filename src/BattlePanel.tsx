@@ -28,6 +28,8 @@ import { Gates, Missing, Location, unmet, autoLabel } from "./Gates";
 import { DiceFields, sums } from "./DiceFields";
 import { signed, stats } from "./rules";
 import { Effect } from "./Effect";
+import { Portrait } from "./Sheet";
+import "./tablePlay.css";
 type Props = {
   room: Room;
   uid: string;
@@ -39,7 +41,12 @@ type Props = {
     after?: () => void,
   ) => Promise<void>;
 };
-type Playing = Props & { b: Battle; book: Monster[] };
+type Playing = Props & {
+  b: Battle;
+  book: Monster[];
+  favorites?: string[];
+  compact?: boolean;
+};
 function Template({ m }: { m: Monster }) {
   return (
     <div className="statblock">
@@ -625,7 +632,7 @@ function digital(e: React.FormEvent<HTMLFormElement>) {
     "digital"
   );
 }
-function Turn({ room, b, uid, send, book }: Playing) {
+function Turn({ room, b, uid, send, book, favorites }: Playing) {
   const actor = b.fighters[b.index],
     master = room.role === "master",
     mine = actor.user === uid,
@@ -665,7 +672,7 @@ function Turn({ room, b, uid, send, book }: Playing) {
   );
   const owner = room.members.find((m) => m.character.id === actor.id);
   const spells =
-    owner && !actor.gear?.blocked
+    owner && !actor.gear?.blocked && b.actions.includes("*")
       ? spellbook(owner.character, owner.bag).spells
       : [];
   const [circle, filterCircle] = useState<number>();
@@ -681,18 +688,39 @@ function Turn({ room, b, uid, send, book }: Playing) {
     b.pending?.darts ?? (req?.spell === "missile" ? req.targets : undefined);
   const area =
     b.pending?.sleep ?? (req?.spell === "sleep" ? req.targets : undefined);
-  const potions = room.catalog.filter(
-    (i) => i.usable && owner?.bag.items[i.id],
-  );
+  const potions = b.actions.includes("*")
+    ? room.catalog.filter((i) => i.usable && owner?.bag.items[i.id])
+    : [];
+  const [spellTarget, targetSpell] = useState<string>();
   const [item, select] = useState(potions[0]?.id);
   const selected = room.catalog.find((i) => i.id === (req?.item ?? item));
   const [action, chooseAction] = useState(
-    choices.length && targets.length
-      ? "attack"
-      : spells.length
-        ? "cast"
-        : "use",
+    req?.op ??
+      (choices.length && targets.length
+        ? "attack"
+        : spells.length
+          ? "cast"
+          : "use"),
   );
+  const spellTargets =
+    spell && mine && action === "cast"
+      ? b.fighters.filter(
+          (t) =>
+            !t.dead &&
+            !t.ethereal &&
+            (spell.id === "armor"
+              ? !!t.user
+              : spell.kind === "manual" ||
+                !!t.user === (spell.kind === "heal")),
+        )
+      : [];
+  const chosenTarget =
+    spellTargets.find((t) => t.id === spellTarget) ?? spellTargets[0];
+  const castingMode =
+    spell?.kind === "attack" && action === "cast"
+      ? (req?.mode ?? effectiveMode(b, actor, chosenTarget, mode, false, false))
+      : undefined;
+  const shownMode = action === "attack" ? attackMode : castingMode;
   const [generated, fill] = useState({ key: 0, values: [] as number[] });
   const [rolling, setRolling] = useState(false);
   const [issue, warn] = useState("");
@@ -812,9 +840,22 @@ function Turn({ room, b, uid, send, book }: Playing) {
             </select>
           </label>
         )}
-      {mine && attackMode !== "normal" && !b.pending && (
-        <p>{attackMode === "adv" ? "С преимуществом" : "С помехой"} · 2к20</p>
-      )}
+      {mine &&
+        !!actor.hp &&
+        !!b.actions.length &&
+        shownMode &&
+        shownMode !== "normal" &&
+        !b.pending && (
+          <p>
+            {shownMode === "adv" ? "С преимуществом" : "С помехой"} · 2к20
+            {shownMode === "dis" &&
+              (actor.prone
+                ? " · вы лежите"
+                : action === "attack" && actor.gear?.attack
+                  ? " · снаряжение"
+                  : "")}
+          </p>
+        )}
       {mine &&
         actor.hp > 0 &&
         !req &&
@@ -850,6 +891,31 @@ function Turn({ room, b, uid, send, book }: Playing) {
                 Предмет
               </button>
             )}
+          </div>
+        )}
+      {mine &&
+        !!favorites?.length &&
+        !!actor.hp &&
+        !req &&
+        !b.pending &&
+        action === "cast" && (
+          <div className="pinnedSpells">
+            {spells
+              .filter((s) => favorites.includes("spell-" + s.id))
+              .map((s) => (
+                <button
+                  type="button"
+                  key={s.id}
+                  aria-pressed={s.id === key}
+                  onClick={() => {
+                    pick(s.id);
+                    filterCircle(undefined);
+                    useSlot(0);
+                  }}
+                >
+                  ★ {s.name}
+                </button>
+              ))}
           </div>
         )}
       {currentMonster && master && (
@@ -1139,22 +1205,17 @@ function Turn({ room, b, uid, send, book }: Playing) {
                   mine && (
                     <label>
                       Цель заклинания
-                      <select name="spellTarget" required>
-                        {b.fighters
-                          .filter(
-                            (t) =>
-                              !t.dead &&
-                              !t.ethereal &&
-                              (spell.id === "armor"
-                                ? !!t.user
-                                : spell.kind === "manual" ||
-                                  !!t.user === (spell.kind === "heal")),
-                          )
-                          .map((t) => (
-                            <option key={t.id} value={t.id}>
-                              {t.name}
-                            </option>
-                          ))}
+                      <select
+                        name="spellTarget"
+                        required
+                        value={chosenTarget?.id ?? ""}
+                        onChange={(e) => targetSpell(e.target.value)}
+                      >
+                        {spellTargets.map((t) => (
+                          <option key={t.id} value={t.id}>
+                            {t.name}
+                          </option>
+                        ))}
                       </select>
                     </label>
                   )
@@ -1565,116 +1626,134 @@ function Turn({ room, b, uid, send, book }: Playing) {
     </>
   );
 }
+export function nextFighter(b: Battle, members: Room["members"]) {
+  for (let n = 1; n <= b.fighters.length; n++) {
+    const f = b.fighters[(b.index + n) % b.fighters.length];
+    if (
+      !f.dead &&
+      !f.stable &&
+      !f.sleep &&
+      (f.monster || members.some((m) => m.active && m.character.id === f.id))
+    )
+      return f;
+  }
+}
+
 export function LiveBattle(props: Playing) {
   const { room, b, uid, send } = props,
     master = room.role === "master";
   const [confirm, ask] = useState("");
+  const [queueOpen, showQueue] = useState(false);
   const run = (op: string, data = {}) =>
     send("battle", { op, id: b.id, revision: b.revision, ...data });
   const actor = b.fighters[b.index];
   const me = b.fighters.find((f) => f.user === uid);
-  const cards = b.fighters.map((f, i) => (
-    <div
-      className={
-        "unit " +
-        (f.monster ? "foe " : "ally ") +
-        (!b.endsAt && i === b.index ? "turn" : "")
-      }
-      key={f.id}
-    >
-      {b.fx?.target === f.id && (
-        <i
-          aria-hidden
-          key={b.revision}
-          className={"strikeFx " + b.fx.kind + " " + (b.fx.spell ?? "")}
-        />
-      )}
-      <Effect hp={f.hp} />
-      <span title={f.die + signed(f.dex)}>{f.initiative}</span>
-      <div>
-        <strong>
-          {f.monster && <Icon item={{ kind: "monster", icon: f.icon }} />}{" "}
-          {f.name}
-        </strong>
-        <small>
-          {f.monster ? "Противник" : "Союзник"} · {state(f)} {conditions(f)}{" "}
-          {f.user && !room.members.find((m) => m.userId === f.user)?.active
-            ? " · Неактивен"
-            : ""}
-        </small>
-        <progress max={f.max} value={f.hp} />
-      </div>
-      <div>
-        {f.hp}/{f.max}
-        <small>КД {f.ac}</small>
-      </div>
-      {master && !b.endsAt && i === b.index && (
-        <button
-          className="endTurn"
-          title="Закончить ход"
-          onClick={() => run("end")}
-        >
-          <SkipForward />
-          Закончить ход
-        </button>
-      )}
-      {(master || (!b.endsAt && uid === f.user && f.reaction && !!f.hp)) && (
-        <details>
-          <summary>Действия</summary>
-          {!b.endsAt &&
-            f.reaction &&
-            !!f.hp &&
-            (f.user === uid || (master && f.monster)) && (
+  const next = !master && !b.endsAt && nextFighter(b, room.members);
+  function fighterPortrait(id: string) {
+    const hero = room.members.find((m) => m.character.id === id)?.character;
+    return hero && <Portrait race={hero.race} photo={hero.photo} />;
+  }
+  const cards = (props.compact && !master && !queueOpen ? [] : b.fighters).map(
+    (f, i) => (
+      <div
+        className={
+          "unit " +
+          (f.monster ? "foe " : "ally ") +
+          (!b.endsAt && i === b.index ? "turn" : "")
+        }
+        key={f.id}
+      >
+        {b.fx?.target === f.id && (
+          <i
+            aria-hidden
+            key={b.revision}
+            className={"strikeFx " + b.fx.kind + " " + (b.fx.spell ?? "")}
+          />
+        )}
+        <Effect hp={f.hp} />
+        <span title={f.die + signed(f.dex)}>{f.initiative}</span>
+        <div>
+          <strong>
+            {f.monster ? (
+              <Icon item={{ kind: "monster", icon: f.icon }} />
+            ) : (
+              fighterPortrait(f.id)
+            )}{" "}
+            {f.name}
+          </strong>
+          <small>
+            {f.monster ? "Противник" : "Союзник"} · {state(f)} {conditions(f)}{" "}
+            {f.user && !room.members.find((m) => m.userId === f.user)?.active
+              ? " · Неактивен"
+              : ""}
+          </small>
+          <progress max={f.max} value={f.hp} />
+        </div>
+        <div>
+          {f.hp}/{f.max}
+          <small>КД {f.ac}</small>
+        </div>
+        {master && !b.endsAt && i === b.index && (
+          <button
+            className="endTurn"
+            title="Закончить ход"
+            onClick={() => run("end")}
+          >
+            <SkipForward />
+            Закончить ход
+          </button>
+        )}
+        {master && (
+          <details>
+            <summary>Действия</summary>
+            {!b.endsAt && f.reaction && !!f.hp && f.monster && (
               <button onClick={() => run("reaction", { target: f.id })}>
                 Реакция
               </button>
             )}
-          {master && (
-            <>
-              {!!f.hiddenFrom?.length && (
-                <button onClick={() => run("reveal", { target: f.id })}>
-                  Обнаружен
+            {!!f.hiddenFrom?.length && (
+              <button onClick={() => run("reveal", { target: f.id })}>
+                Обнаружен
+              </button>
+            )}
+            <div className="row">
+              {[-1, 1].map((n) => (
+                <button
+                  key={n}
+                  disabled={!!b.endsAt || !!b.pending || !b.fighters[i + n]}
+                  onClick={() => run("move", { target: f.id, direction: n })}
+                >
+                  {n < 0 ? "Выше" : "Ниже"}
                 </button>
-              )}
-              <div className="row">
-                {[-1, 1].map((n) => (
-                  <button
-                    key={n}
-                    disabled={!!b.endsAt || !!b.pending || !b.fighters[i + n]}
-                    onClick={() => run("move", { target: f.id, direction: n })}
-                  >
-                    {n < 0 ? "Выше" : "Ниже"}
-                  </button>
-                ))}
-              </div>
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  run("adjust", {
-                    target: f.id,
-                    delta: Number(new FormData(e.currentTarget).get("delta")),
-                  });
-                  e.currentTarget.reset();
-                }}
-              >
-                <label>
-                  Коррекция ОЗ ±
-                  <input
-                    required
-                    type="number"
-                    min={-999}
-                    max={999}
-                    name="delta"
-                  />
-                </label>
-                <button>Изменить ОЗ</button>
-              </form>
-            </>
-          )}
-        </details>
-      )}
-    </div>
-  ));
+              ))}
+            </div>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                run("adjust", {
+                  target: f.id,
+                  delta: Number(new FormData(e.currentTarget).get("delta")),
+                });
+                e.currentTarget.reset();
+              }}
+            >
+              <label>
+                Коррекция ОЗ ±
+                <input
+                  required
+                  type="number"
+                  min={-999}
+                  max={999}
+                  name="delta"
+                />
+              </label>
+              <button>Изменить ОЗ</button>
+            </form>
+          </details>
+        )}
+      </div>
+    ),
+  );
   if (!master)
     return (
       <section className="combat playerTurn">
@@ -1686,11 +1765,49 @@ export function LiveBattle(props: Playing) {
           <BattleClock battle={b} serverTime={room.serverTime} />
         ) : (
           <h2>
-            {actor.icon && (
-              <Icon item={{ kind: "monster", icon: actor.icon }} />
-            )}
+            {actor.monster
+              ? actor.icon && (
+                  <Icon item={{ kind: "monster", icon: actor.icon }} />
+                )
+              : fighterPortrait(actor.id)}
             {me === actor ? "Ваш ход" : "Ходит " + actor.name}
           </h2>
+        )}
+        {next && (
+          <div className="nextFighter">
+            Далее · {next === me ? "вы" : next.name}
+          </div>
+        )}
+        {!props.compact && me && (
+          <div className="nextFighter">
+            {me.hp}/{me.max} ОЗ · КД {me.ac} {state(me)} {conditions(me)}
+          </div>
+        )}
+        {!b.endsAt && me && (
+          <div className="turnBudget">
+            {me === actor && !!me.hp && (
+              <>
+                <span className={b.actions.length ? "on" : ""}>
+                  {b.actions.includes("*")
+                    ? "Действие ✓"
+                    : b.actions.length
+                      ? "Атаки × " + b.actions.length
+                      : "Действие —"}
+                </span>
+                <span className={b.bonus || b.cunning ? "on" : ""}>
+                  Бонус {b.bonus || b.cunning ? "✓" : "—"}
+                </span>
+              </>
+            )}
+            <button
+              type="button"
+              disabled={!me.reaction || !me.hp || !!me.sleep}
+              title="Отметить потраченную реакцию"
+              onClick={() => run("reaction", { target: me.id })}
+            >
+              {me.reaction && me.hp && !me.sleep ? "Реакция ✓" : "Реакция —"}
+            </button>
+          </div>
         )}
         {b.last && !b.last.startsWith("Начало боя · ") && (
           <p className="combatResult">{b.last}</p>
@@ -1700,8 +1817,25 @@ export function LiveBattle(props: Playing) {
         ) : (
           <p>{me ? "Ожидайте своего хода" : "Вы наблюдаете за боем"}</p>
         )}
-        <h3>Очередь ходов</h3>
-        {cards}
+        {!!room.events.length && (
+          <details>
+            <summary>Последние события комнаты</summary>
+            {room.events.slice(0, 6).map((e) => (
+              <p key={e.id}>{e.text}</p>
+            ))}
+          </details>
+        )}
+        {props.compact ? (
+          <details onToggle={(e) => showQueue(e.currentTarget.open)}>
+            <summary>Очередь ходов · {b.fighters.length}</summary>
+            {cards}
+          </details>
+        ) : (
+          <>
+            <h3>Очередь ходов</h3>
+            {cards}
+          </>
+        )}
       </section>
     );
   return (

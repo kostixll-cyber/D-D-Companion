@@ -38,6 +38,11 @@ async function remap(q: Query, id: string, changes: Map<string, string>) {
   ];
   const lookup = "jsonb_each_text($2::jsonb) AS paths(src,dest)";
   await q(
+    `WITH moved AS (DELETE FROM room_trails WHERE room=$1 AND path IN (SELECT src FROM ${lookup}) RETURNING hero,path)
+    INSERT INTO room_trails(room,hero,path) SELECT $1,hero,dest FROM moved JOIN ${lookup} ON path=src WHERE dest<>'' ON CONFLICT DO NOTHING`,
+    args,
+  );
+  await q(
     `UPDATE vitality SET place=dest FROM ${lookup} WHERE room=$1 AND place=src`,
     args,
   );
@@ -303,6 +308,10 @@ export async function locations(
         if (target && !target.active)
           await toggle(find(target.path.split(separator)[0])!, true);
       }
+      await q(
+        "INSERT INTO room_trails(room,hero,path) SELECT v.room,v.hero,v.place FROM vitality v JOIN seats s ON s.room=v.room AND s.hero=v.hero WHERE s.room=$1 AND s.state='joined' AND ($2='*' OR s.player::text=$2) AND v.place<>'' ON CONFLICT DO NOTHING",
+        [id, master ? cmd.userId : uid],
+      );
       const rows = await q(
         "UPDATE vitality v SET place=$3,moved_by_master=CASE WHEN v.place<>$3 THEN $4::uuid ELSE v.moved_by_master END FROM seats s WHERE v.room=$1 AND s.room=v.room AND s.hero=v.hero AND s.state='joined' AND ($2='*' OR s.player::text=$2) RETURNING v.hero",
         [

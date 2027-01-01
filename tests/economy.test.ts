@@ -1,3 +1,4 @@
+import { preset } from "../src/forge";
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createApp } from "../server/app";
@@ -91,6 +92,40 @@ describe.sequential("Снаряжение и обмен", () => {
     });
   }
 
+  it("Кузница проверяет роль мастера и сохраняет оформление в комнате", async () => {
+    const user = await account("artisan");
+    const forge = preset("katana", "rare", 41, "elf");
+    const draft = {
+      name: "Клинки",
+      items: [
+        {
+          name: "Ветер",
+          kind: "weapon",
+          damage: "1d8",
+          stat: "dex",
+          rarity: "rare",
+          forge,
+        },
+      ],
+    };
+    expect((await request("sets", user.cookie, draft)).statusCode).toBe(403);
+    ok(await create(user));
+    const { sets } = ok<{ sets: { id: string; items: typeof draft.items }[] }>(
+      await request("sets", user.cookie, draft),
+    );
+    expect(sets[0].items[0].forge).toEqual(forge);
+    const invalid = {
+      ...draft,
+      items: [{ ...draft.items[0], forge: { ...forge, runes: 1 } }],
+    };
+    expect((await request("sets", user.cookie, invalid)).statusCode).toBe(400);
+    const room = ok(await create(user, [sets[0].id]));
+    expect(JSON.stringify(room)).toContain('"model":"katana"');
+    expect(
+      (await request("sets", ann.cookie, { ...draft, id: sets[0].id }))
+        .statusCode,
+    ).toBe(403);
+  });
   async function party() {
     const { id } = ok(await create(gm));
     const master = gm.inRoom(id),

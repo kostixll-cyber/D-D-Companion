@@ -87,6 +87,51 @@ describe.sequential("Аккаунты, персонажи и права адми
     session(await request("login", "", { login, password }));
   });
 
+  it("сохраняет комплекцию в черновике и меняет только её по запросу владельца", async () => {
+    const cookie = session(await register("tailor"));
+    const other = session(await register("guest"));
+    const { revision } = success(await request("draft", cookie, {})).draft;
+    const physique = { sex: "male", fantasy: true };
+    const data = { ...character, revision, physique };
+    rejected(
+      await request("save", cookie, {
+        ...data,
+        physique: { sex: "unknown", fantasy: true },
+      }),
+    );
+    const saved = success(await request("save", cookie, data)).draft;
+    expect(saved.choices.physique).toEqual(physique);
+    const [hero] = success(
+      await request("characters", cookie, {
+        ...data,
+        revision: saved.revision,
+      }),
+    ).characters;
+    expect(hero.physique).toEqual(physique);
+    const edit = {
+      op: "physique",
+      id: hero.id,
+      physique: { sex: "female", fantasy: false },
+    };
+    rejected(await request("character", other, edit));
+    rejected(
+      await request("character", cookie, {
+        ...edit,
+        physique: { sex: "female", fantasy: "false" },
+      }),
+    );
+    success(
+      await request("character", cookie, {
+        ...edit,
+        kit: 1,
+        physique: { ...edit.physique, hp: 500 },
+      }),
+    );
+    expect(success(await request("me", cookie)).characters).toEqual([
+      { ...hero, physique: edit.physique },
+    ]);
+  });
+
   it("возобновляет черновик, проверяет владельца, три переброса и распределение", async () => {
     const cookie = session(await register("fighter"));
     const other = session(await register("wizard"));

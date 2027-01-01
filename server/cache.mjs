@@ -1,8 +1,27 @@
-import { readdir, writeFile } from "node:fs/promises";
+import { copyFile, readdir, writeFile, stat } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
+// A direct address survives the mobile sign-in redirects and old cached home pages.
+await copyFile("dist/index.html", "dist/atelier.html");
+await copyFile("dist/index.html", "dist/gear.html");
 const files = (await readdir("dist", { recursive: true, withFileTypes: true }))
-  .filter((f) => f.isFile())
+  .filter(
+    (f) =>
+      f.isFile() &&
+      f.name !== "atlas.png" &&
+      f.name !== "connect.html" &&
+      f.name !== "sw.js",
+  )
   .map((f) => f.parentPath.replaceAll("\\", "/").slice(4) + "/" + f.name);
+// A top-level visit must reach the authentication gateway even with a cached app.
+const bytes = (
+  await Promise.all(files.map(async (path) => (await stat("dist" + path)).size))
+).reduce((a, b) => a + b, 0);
+console.log("Офлайн-кеш", files.length, "файлов,", bytes, "байт");
+if (bytes > 3_000_000)
+  console.warn(
+    "Объём офлайн-кеша превысил 3 МБ. Проверьте вес новых ресурсов.",
+  );
+await copyFile("dist/index.html", "dist/connect.html");
 await writeFile(
   "dist/sw.js",
   `

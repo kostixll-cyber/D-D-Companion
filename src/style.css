@@ -174,7 +174,7 @@ i {
   z-index: -1;
 }
 .banner:before {
-  background: url(/atlas.png) center top/100% auto no-repeat;
+  background: url(/atlas.webp) center top/100% auto no-repeat;
   top: -12%;
 }
 .banner:after {
@@ -253,7 +253,7 @@ h2 small {
   width: 58px;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: url(/atlas.png) no-repeat;
+  background: url(/atlas.webp) no-repeat;
   background-size: 400% auto;
   box-shadow: 0 0 0 2px #c7a6eb55;
   flex-shrink: 0;

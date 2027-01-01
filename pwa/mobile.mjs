@@ -8,6 +8,16 @@ import { initial } from "../src/rules.ts";
 
 const app = await createApp();
 let version = 1;
+let needsLogin = false;
+let gatewayDown = false;
+app.addHook("onRequest", async (req, reply) => {
+  if (gatewayDown && req.url === "/api/me")
+    return reply.type("text/html").code(502).send("ERR_NGROK_8012");
+  if (req.url.startsWith("/connect.html?renew=")) gatewayDown = false;
+  if (!needsLogin) return;
+  if (req.url === "/api/me") return reply.redirect("/external-login");
+  if (req.url.startsWith("/connect.html?renew=")) needsLogin = false;
+});
 const worker = readFileSync("dist/sw.js", "utf8");
 const index = readFileSync("dist/index.html", "utf8");
 app.get("/sw.js", (_, reply) =>
@@ -183,6 +193,24 @@ async function run(engine, device) {
       throw e;
     });
     console.log(device, "offline start recovered");
+    needsLogin = true;
+    await page.reload({ waitUntil: "domcontentloaded" });
+    const reconnect = page.getByRole("button", { name: "Подтвердить вход" });
+    await expect(reconnect).toBeVisible();
+    await expect(page.getByText(/Нет связи с сервером/)).toHaveCount(0);
+    await reconnect.click();
+    await check(3);
+    await expect(page).toHaveURL(url);
+    expect(needsLogin).toBe(false);
+    console.log(device, "gateway login recovered");
+    gatewayDown = true;
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await expect(page.getByRole("alert")).toContainText("ERR_NGROK_8012");
+    await page.getByRole("button", { name: "Повторить", exact: true }).click();
+    await check(3);
+    await expect(page).toHaveURL(url);
+    expect(gatewayDown).toBe(false);
+    console.log(device, "fresh navigation after gateway error");
     version = 2;
     await page.evaluate(() => window.dispatchEvent(new Event("pageshow")));
     await expect(page.getByText("Доступна новая версия")).toBeVisible({
